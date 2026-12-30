@@ -7,6 +7,14 @@ import { saveStudioDraft, type StudioDraftCache } from './workspaceStore'
 const titleLimit = 80
 const topicLimit = 300
 const contentLimit = 8000
+const requirementLimit = 2000
+const basicVideoStyles = new Set(['cinematic', 'poetic', 'clear', 'lively'])
+
+export function normalizeBasicVideoStyle(value: unknown): { style: string; styleNote: string } {
+  const raw = text(value)
+  if (basicVideoStyles.has(raw)) return { style: raw, styleNote: '' }
+  return { style: '', styleNote: raw ? `参考风格：${raw}（未映射为内置内容风格）` : '' }
+}
 
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
@@ -32,12 +40,14 @@ export interface BasicVideoDraftInput {
 export function buildBasicVideoDraft(input: BasicVideoDraftInput): StudioDraftCache {
   const topic = clamp(text(input.topic) || text(input.title), topicLimit)
   const title = clamp(text(input.title) || topic || '未命名视频草稿', titleLimit)
+  const { style, styleNote } = normalizeBasicVideoStyle(input.style)
+  const requirement = text(input.requirement)
   return {
     title,
     topic: topic || title,
     content: clamp(text(input.content), contentLimit),
-    style: text(input.style),
-    requirement: text(input.requirement),
+    style,
+    requirement: clamp([requirement, styleNote].filter(Boolean).join(' '), requirementLimit),
     tags: Array.isArray(input.tags) ? input.tags.map(text).filter(Boolean).slice(0, 8) : [],
     videoMusic: true,
     videoMultiScene: false,

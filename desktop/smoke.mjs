@@ -28,7 +28,12 @@ await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve))
 const model = `http://127.0.0.1:${fixture.address().port}/v1`
 const fail = (error) => { writeFileSync(report, JSON.stringify({ ok: false, error: String(error) }, null, 2)); fixture.close(); app.quit() }
 const timer = setTimeout(() => fail(new Error('Electron smoke timed out')), 30_000)
+let externalRequests = []
 app.once('browser-window-created', (_event, win) => {
+  win.webContents.session.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
+    try { if (new URL(details.url).hostname !== '127.0.0.1') externalRequests.push(details.url) } catch {}
+    callback({})
+  })
   win.webContents.once('did-finish-load', async () => {
     try {
       const debuggerSession = win.webContents.debugger
@@ -122,20 +127,35 @@ app.once('browser-window-created', (_event, win) => {
         archiveTab.click()
         await new Promise((resolve) => setTimeout(resolve, 350))
         check(!!document.querySelector('.pa-archive-note') && document.querySelector('.pa-archive-note').textContent.includes('只读'), 'desktop video archive panel missing')
-        localStorage.setItem('paipiange.studio-draft.video', JSON.stringify({title:'虚构验收视频草稿',topic:'虚构主题',content:'第一段',style:'cinematic',requirement:'来源：公众号工坊定稿文章，已转为本地基础视频草稿',tags:['基础视频'],videoMusic:true,videoMultiScene:true,videoSceneCount:3,videoVoice:'zh-CN-XiaoxiaoNeural'}))
+        const archiveRefresh = document.querySelector('.pa-archive-note button')
+        check(!!archiveRefresh && Math.round(archiveRefresh.getBoundingClientRect().height) >= 44, 'archive refresh target too small')
+        localStorage.setItem('paipiange.studio-draft.video', JSON.stringify({title:'虚构验收视频草稿',topic:'虚构主题',content:'第一段',style:'暖色手绘',requirement:'来源：公众号工坊定稿文章，已转为本地基础视频草稿',tags:['基础视频'],videoMusic:true,videoMultiScene:true,videoSceneCount:3,videoVoice:'zh-CN-XiaoxiaoNeural'}))
         document.querySelector('button[aria-label="AI 视频工坊"]').click()
         await new Promise((resolve) => setTimeout(resolve, 350))
         const titleInput = document.querySelector('input[placeholder="例如：春日品牌故事初稿"]')
         const topicInput = document.querySelector('textarea[placeholder^="例如：以江南春日为主题"]')
         check(titleInput?.value === '虚构验收视频草稿' && topicInput?.value === '虚构主题', 'desktop basic video draft restore')
+        const styleLabel = [...document.querySelectorAll('.pa-field')].find((label) => label.querySelector('span')?.textContent === '内容风格')
+        const styleSelect = styleLabel?.querySelector('select')
+        const requirementInput = document.querySelector('input[placeholder^="画面内容、镜头风格"]')
+        check(styleSelect?.value === '' && requirementInput?.value.includes('参考风格：暖色手绘'), 'desktop basic video style normalization')
+        const engineLabel = [...document.querySelectorAll('.pa-field')].find((label) => label.querySelector('span')?.textContent === '生成引擎')
+        const engineSelect = engineLabel?.querySelector('select')
+        const engineOptions = [...(engineSelect?.options ?? [])].map((option) => ({ value: option.value, disabled: option.disabled }))
+        check(engineSelect?.value === 'llm' && engineOptions.some((o) => o.value === 'remotion' && o.disabled) && engineOptions.some((o) => o.value === 'muse2api' && o.disabled), 'desktop video engine boundary: '+JSON.stringify(engineOptions))
+        const submitButton = document.querySelector('.pa-studio-submit')
+        check(submitButton?.textContent.includes('开始生成视频') && !document.body.textContent.includes('Merziller'), 'desktop local video submit wiring')
+        check(Math.round(submitButton.getBoundingClientRect().height) >= 44, 'video submit target too small')
         const musicLabel = [...document.querySelectorAll('.pa-toggle-row')].find((label) => label.textContent.includes('背景配乐'))
         const musicInput = musicLabel?.querySelector('input[type=checkbox]')
         const voiceLabel = [...document.querySelectorAll('.pa-field')].find((label) => label.querySelector('span')?.textContent === '旁白音色')
         const voiceSelect = voiceLabel?.querySelector('select')
         check(!!musicInput && musicInput.checked && !musicInput.disabled && !!voiceSelect && voiceSelect.disabled, 'desktop basic video music/voice defaults')
-        return {ok:true, sqliteWrite:true, formData:true, range:true, streamingFixture:true, cancelled:true, legacyPreflight:true, videoArchive:true, basicVideoDraft:true, controls:document.querySelectorAll('button').length}
+        return {ok:true, sqliteWrite:true, formData:true, range:true, streamingFixture:true, cancelled:true, legacyPreflight:true, videoArchive:true, basicVideoDraft:true, localVideoSubmit:true, controls:document.querySelectorAll('button').length}
       })(${JSON.stringify(mode)},${JSON.stringify(model)},${JSON.stringify(credential)})`)
       if (mode === 'create') {
+        if (externalRequests.length) throw new Error('External renderer requests are not offline-safe: ' + JSON.stringify(externalRequests))
+        result.externalRequests = externalRequests.length
         holdFixture = true
         const before = calls
         const id = await win.webContents.executeJavaScript(`(async () => {
