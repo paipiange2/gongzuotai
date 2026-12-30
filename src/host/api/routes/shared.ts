@@ -56,6 +56,8 @@ import type { CatalogService } from '../../catalogs/CatalogService'
 export type ApiDeps = {
   creations: CreationRepository
   settings: SettingsRepository
+  localVideoOnly?: boolean
+  diehao?: import('../../muse/DiehaoBatch').DiehaoBatch
   assets: AssetRepository
   templates: TemplateRepository
   inspirations: InspirationRepository

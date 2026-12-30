@@ -57,6 +57,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
   const abortRef = useRef<AbortController | null>(null)
   const clientRequestIdRef = useRef<string | null>(null)
   const handledResumeTaskRef = useRef<string | null>(null)
+  const desktop = typeof window !== 'undefined' && window.location.protocol === 'app:'
   const isVideo = studio === 'video'
   const isImage = studio === 'image'
   const isText = !isVideo && !isImage
@@ -72,7 +73,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
   const [videoMultiScene, setVideoMultiScene] = useState(false)
   const [videoSceneCount, setVideoSceneCount] = useState(3)
   const [videoVoice, setVideoVoice] = useState('zh-CN-XiaoxiaoNeural')
-  const [videoMusic, setVideoMusic] = useState(true)
+  const [videoMusic, setVideoMusic] = useState(!desktop)
   const [videoStyleLibrary, setVideoStyleLibrary] = useState<VideoStyleLibrary>({ categories: [], styles: [] })
   const [comfyBackends, setComfyBackends] = useState<Backend[]>([])
   const [museVideoBackends, setMuseVideoBackends] = useState<Backend[]>([])
@@ -97,7 +98,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
       if (state.videoAspect === '16:9' || state.videoAspect === '9:16' || state.videoAspect === '1:1') setVideoAspect(state.videoAspect)
       if (Number.isFinite(Number(state.videoDuration))) setVideoDuration(Number(state.videoDuration))
       if (Number.isFinite(Number(state.videoFps))) setVideoFps(Number(state.videoFps))
-      if (state.videoEngine === 'llm' || state.videoEngine === 'comfyui' || state.videoEngine === 'remotion' || state.videoEngine === 'muse2api') setVideoEngine(state.videoEngine)
+      if (state.videoEngine === 'llm' || state.videoEngine === 'comfyui' || (!desktop && (state.videoEngine === 'remotion' || state.videoEngine === 'muse2api'))) setVideoEngine(state.videoEngine)
       if (typeof state.videoBackendId === 'string') setVideoBackendId(state.videoBackendId)
       if (typeof state.videoStyleId === 'string') setVideoStyleId(state.videoStyleId)
       if (typeof state.videoMultiScene === 'boolean') setVideoMultiScene(state.videoMultiScene)
@@ -108,7 +109,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
       }
     }
     onResumeConsumed?.()
-  }, [isImage, onResumeConsumed, resumeTask, studio])
+  }, [desktop, isImage, onResumeConsumed, resumeTask, studio])
 
   const handlePasteReference = async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const files = extractImageFilesFromClipboard(event.clipboardData)
@@ -276,7 +277,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
     setContent('')
     try {
       const queued = await enqueueTextGeneration({
-          provider: currentTextBackend?.text?.provider ?? '',
+          provider: desktop && videoEngine === 'llm' ? currentTextBackend?.id ?? '' : currentTextBackend?.text?.provider ?? '',
           model: textModelId || (currentTextBackend?.text?.model ?? ''),
           baseUrl: currentTextBackend?.text?.baseUrl ?? '',
           apiKey: currentTextBackend?.text?.apiKey ?? '',
@@ -441,15 +442,15 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
           multiScene: videoMultiScene,
           sceneCount: videoMultiScene ? videoSceneCount : undefined,
           voice: videoMultiScene ? videoVoice : undefined,
-          music: videoMultiScene ? videoMusic : undefined,
+          music: desktop ? false : videoMultiScene ? videoMusic : undefined,
           aspectRatio: videoAspect,
           durationSec: videoDuration,
           fps: videoFps,
-          provider: currentTextBackend?.text?.provider ?? '',
+          provider: desktop && videoEngine === 'llm' ? currentTextBackend?.id ?? '' : currentTextBackend?.text?.provider ?? '',
           // 视频引擎与文字模型无关：Muse/ComfyUI 由后端配置决定模型，服务端自动回退；仅 LLM 引擎用文字模型名。
           model: (isComfy || isMuse) ? undefined : (textModelId || (currentTextBackend?.text?.model ?? '')),
           engine: videoEngine,
-          backendId: (isComfy || isMuse) ? (videoBackendId || undefined) : undefined,
+          backendId: (isComfy || isMuse) ? (videoBackendId || undefined) : desktop ? currentTextBackend?.id : undefined,
           remotionStyle: isRemotion ? (videoStyleId || style || 'tech') : undefined,
           remotionQuality: isRemotion ? '1080p' : undefined,
           origin: {
@@ -699,7 +700,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
                 setVideoEngine(next)
                 if (next === 'comfyui' && !comfyBackends.some((b) => b.id === videoBackendId)) setVideoBackendId(comfyBackends[0]?.id ?? '')
                 if (next === 'muse2api' && !museVideoBackends.some((b) => b.id === videoBackendId)) setVideoBackendId(museVideoBackends[0]?.id ?? '')
-              }}><option value="remotion">Remotion 双引擎（3D + 节拍卡点）</option><option value="llm">模型写动画（LLM → 逐帧渲染）</option><option value="comfyui">ComfyUI 出帧（本机/远程模型）</option><option value="muse2api">Muse2API 远程（图生/文生视频）</option></select></label>
+              }}><option value="remotion" disabled={desktop}>{desktop ? 'Remotion（待接入）' : 'Remotion 双引擎（3D + 节拍卡点）'}</option><option value="llm">模型写动画（LLM → 逐帧渲染）</option><option value="comfyui">ComfyUI 出帧（本机/远程模型）</option><option value="muse2api" disabled={desktop}>{desktop ? 'Muse2API（仅保留历史成片）' : 'Muse2API 远程（图生/文生视频）'}</option></select></label>
               {videoEngine === 'comfyui' && (
                 <label className="pa-field"><span>ComfyUI 后端</span><select value={videoBackendId} onChange={(event) => setVideoBackendId(event.target.value)}>
                   {comfyBackends.length === 0 && <option value="">（未配置，去「设置中心 → 后端管理」添加 ComfyUI）</option>}
@@ -749,7 +750,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
                     {VIDEO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
                   </select><small>由导演脚本的旁白文案合成语音（edge-tts，需联网）</small></label>
                   <label className="pa-toggle-row">
-                    <input type="checkbox" checked={videoMusic} onChange={(event) => setVideoMusic(event.target.checked)} />
+                    <input type="checkbox" checked={!desktop && videoMusic} disabled={desktop} onChange={(event) => setVideoMusic(event.target.checked)} />
                     <span><strong>背景配乐</strong><small>程序化合成氛围配乐，旁白出现时自动压低（本机离线）</small></span>
                   </label>
                 </>

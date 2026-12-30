@@ -14,7 +14,11 @@ export interface StoragePaths {
 }
 
 export function resolveStoragePaths(dataRoot?: string): StoragePaths {
-  const root = resolve(dataRoot ?? process.env.DSH_HOME ?? resolve(homedir(), '.dsh'), 'paipiange')
+  return storagePathsAt(resolve(dataRoot ?? process.env.DSH_HOME ?? resolve(homedir(), '.dsh'), 'paipiange'))
+}
+
+export function storagePathsAt(directory: string): StoragePaths {
+  const root = resolve(directory)
   return {
     root,
     database: resolve(root, 'paipiange.sqlite'),

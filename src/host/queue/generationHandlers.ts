@@ -60,6 +60,7 @@ export interface GenerationHandlerDeps {
   gzh?: GzhPipelineService
   /** Muse2API 远程任务编排（检查点/幂等/并发）。 */
   muse?: MuseTaskService
+  localVideoOnly?: boolean
 }
 
 export function registerGenerationHandlers(queue: GenerationQueue, deps: GenerationHandlerDeps): GenerationQueue {
@@ -225,7 +226,7 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
     const defaults = deps.settings.getTextGenConfig()
     let provider = request.provider?.trim() || backend?.text?.provider?.trim() || defaults.provider
     let model = selectedModel || defaults.model
-    if (typeof deps.llm.listProviders === 'function') {
+    if (!deps.localVideoOnly && typeof deps.llm.listProviders === 'function') {
       const available = deps.llm.listProviders().map((item) => providerRouteOf(item)).filter(Boolean)
       if (!available.includes(provider)) {
         provider = available[0] ?? provider
@@ -251,7 +252,9 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
         : payload.request.engine === 'muse2api'
           ? 'muse2api'
           : 'llm'
+    if (deps.localVideoOnly && engine === 'remotion') throw new QueueTaskError('独立版 Remotion 资源尚未完成交付', 'remotion_unavailable', false)
     if (engine === 'muse2api') {
+      if (deps.localVideoOnly) throw new QueueTaskError('独立版仅在本机合成新视频', 'remote_video_disabled', false)
       if (!payload.backendId) throw new QueueTaskError('Muse 视频缺少后端配置', 'muse_backend_missing', false)
       if (!deps.muse) throw new QueueTaskError('Muse 任务服务不可用', 'muse_unavailable', false)
       const referenceAssetIds = (payload.referenceAssetIds ?? []).slice(0, 10)
@@ -288,11 +291,11 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
         elapsedMs: Date.now() - startedAt,
       }
     }
-    let provider = payload.request.provider?.trim() || defaults.provider
+    let provider = (deps.localVideoOnly && engine === 'llm' ? payload.backendId : undefined) || payload.request.provider?.trim() || defaults.provider
     let model = payload.request.model?.trim() || defaults.model
     if (engine === 'llm') {
       if (!deps.llm?.prepareCall) throw new Error('Harness 文本模型服务未就绪，请先在 Harness 中配置模型')
-      if (typeof deps.llm.listProviders === 'function') {
+      if (!deps.localVideoOnly && typeof deps.llm.listProviders === 'function') {
         const available = deps.llm.listProviders().map((item) => providerRouteOf(item)).filter(Boolean)
         if (!available.includes(provider)) provider = available[0] ?? provider
       }
@@ -306,7 +309,7 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
 
     const result = await generateVideo(
       deps.llm,
-      { ...payload.request, provider, model, engine, comfyui },
+      { ...payload.request, ...(deps.localVideoOnly ? { music: false } : {}), provider, model, engine, comfyui },
       {
         signal: context.signal,
         onProgress: (progress) => context.updateProgress({ progress, elapsedMs: Date.now() - startedAt }),

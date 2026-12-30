@@ -34,6 +34,7 @@ import type { PromptPreset } from './promptLibrary/catalog'
 import type { MusePromptEntry } from './museStudio/promptCatalog/catalog'
 
 export function PaipiangeRoot() {
+  const desktop = typeof window !== 'undefined' && window.location.protocol === 'app:'
   const [activePage, setActivePage] = useState<PageId>('home')
   const [studio, setStudio] = useState<StudioId | null>(null)
   const [selectedCreation, setSelectedCreation] = useState<CreationRecord | null>(null)
@@ -113,7 +114,7 @@ export function PaipiangeRoot() {
         const custom = config.assetIds.map((id) => assetUrl(id))
         // 轮播顺序：内置 base64 兜底图 → 默认远程轮播图（模板封面）→ 用户自定义上传图。
         // includeDefault 为 false 时跳过「内置 + 远程」整套默认图；若因此为空，仍回退兜底图。
-        const defaults = [HERO_BG, ...DEFAULT_REMOTE_CAROUSEL]
+        const defaults = desktop ? [HERO_BG] : [HERO_BG, ...DEFAULT_REMOTE_CAROUSEL]
         const images = config.includeDefault || custom.length === 0
           ? [...defaults, ...custom]
           : custom
@@ -176,6 +177,7 @@ export function PaipiangeRoot() {
     if (!canLeaveStorybook()) return
     setVideoTargetProjectId(null)
     setVideoDraft(null)
+    if (desktop && page === 'videoStudio') { openStudio('video'); return }
     if (page === 'storybook') {
       setStorybookVisit(n => n + 1)
       setActivePage('storybook')
@@ -292,6 +294,11 @@ export function PaipiangeRoot() {
   }
 
   const sendToVideoStudio = (draft: EcomVideoDraft) => {
+    if (desktop) {
+      saveStudioDraft('video', { title: draft.title, topic: draft.topic, content: '', style: '', requirement: '', tags: [] })
+      openStudio('video')
+      return
+    }
     setVideoTargetProjectId(null)
     setVideoDraft(draft)
     setStudio(null)
@@ -451,7 +458,9 @@ export function PaipiangeRoot() {
   }
 
   const setCreationStatus = async (id: string, status: CreationStatus) => {
-    const { record } = await setStatus(id, status)
+    let record: CreationRecord | null
+    try { ({ record } = await setStatus(id, status)) }
+    catch { showToast('未能更新作品状态，请稍后重试', 'warning'); return }
     if (record) {
       setCreations((current) => current.map((item) => (item.id === id ? record : item)))
     }
@@ -461,7 +470,8 @@ export function PaipiangeRoot() {
   const deleteCreation = async (id: string) => {
     const target = creations.find((item) => item.id === id)
     if (!target || !window.confirm(`确定永久删除“${target.title}”吗？此操作无法撤销。`)) return
-    await removeCreation(id)
+    try { await removeCreation(id) }
+    catch { showToast('未能删除作品，请稍后重试', 'warning'); return }
     setCreations((current) => current.filter((item) => item.id !== id))
     if (selectedCreation?.id === id) {
       setSelectedCreation(null)
@@ -530,7 +540,7 @@ export function PaipiangeRoot() {
   return (
     <div className="pa-root" data-theme={theme}>
       <a className="pa-skip-link" href="#pa-main-content">跳到主要内容</a>
-      <Sidebar activePage={studio === 'graphic' ? 'graphic' : activePage} collapsed={collapsed} mobileOpen={mobileOpen} showVideoStudio={openMontageAvailable} recentCreations={creations.filter((item) => item.status !== 'archived')} onNavigate={navigate} onOpenCreation={openCreation} onCollapse={() => setCollapsed((value) => !value)} onCloseMobile={() => setMobileOpen(false)} />
+      <Sidebar activePage={studio === 'graphic' ? 'graphic' : activePage} collapsed={collapsed} mobileOpen={mobileOpen} showVideoStudio={desktop || openMontageAvailable} recentCreations={creations.filter((item) => item.status !== 'archived')} onNavigate={navigate} onOpenCreation={openCreation} onCollapse={() => setCollapsed((value) => !value)} onCloseMobile={() => setMobileOpen(false)} />
       <div className="pa-main-shell">
         <Topbar activePage={activePage} studio={studio} onBack={goBack} onHome={() => navigate('home')} onOpenMobile={() => setMobileOpen(true)} onSearch={search} onToast={showToast} />
         {storageSource === 'local' && studio !== 'storybook' && (

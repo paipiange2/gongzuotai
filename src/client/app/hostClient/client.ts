@@ -16,13 +16,16 @@ export class HostError extends Error {
 }
 
 export const BASE = '/api/paipiange'
+const responseError = () => typeof window !== 'undefined' && window.location.protocol === 'app:'
+  ? '本地服务响应异常，请稍后重试或重启工作台。'
+  : '本地服务响应异常（可能插件 Host 未启用）。请确认已通过 Harness 打开本插件。'
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${BASE}${path}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
     })
   } catch (cause) {
     throw new HostError(`无法连接到本地服务: ${cause instanceof Error ? cause.message : String(cause)}`, 0)
@@ -36,7 +39,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     } | null
     const fallback = contentType.includes('json')
       ? `请求失败 (HTTP ${response.status})`
-      : '本地服务响应异常（可能插件 Host 未启用）。请确认已通过 Harness 打开本插件。'
+      : responseError()
     throw new HostError(
       body?.error ?? fallback,
       response.status,
@@ -48,7 +51,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   const text = await response.text()
   if (!contentType.includes('json')) {
     // 开发预览（未挂载 Host）或代理返回了 HTML 页面等非 JSON 内容。
-    throw new HostError('本地服务响应异常（可能插件 Host 未启用）。请确认已通过 Harness 打开本插件。', response.status)
+    throw new HostError(responseError(), response.status)
   }
   try {
     return JSON.parse(text) as T

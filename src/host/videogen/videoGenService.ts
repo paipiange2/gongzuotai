@@ -168,6 +168,7 @@ export async function generateVideo(
 
     // 2) 逐帧截图 → MJPEG 流
     await renderHtmlToMjpeg({
+      signal: options.signal,
       html,
       totalFrames,
       width,
@@ -301,6 +302,7 @@ async function generateMultiScene(
       let sceneMp4 = ''
       try {
         await renderHtmlToMjpeg({
+          signal: options.signal,
           html,
           totalFrames: sceneFrames,
           width,
@@ -321,6 +323,7 @@ async function generateMultiScene(
         try {
           const fallbackDir = join(sceneOut, 'fallback')
           await renderHtmlToMjpeg({
+          signal: options.signal,
             html: fallbackHtml,
             totalFrames: sceneFrames,
             width,

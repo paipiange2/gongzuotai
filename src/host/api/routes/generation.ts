@@ -438,11 +438,13 @@ export function registerGenerationRoutes(deps: ApiDeps, register: RegisterRoute)
         return error('未知的生成引擎 engine', 400)
       }
       const engine: VideoEngine = body.engine ?? 'llm'
+      if (deps.localVideoOnly && engine === 'remotion') return error('独立版 Remotion 资源尚未完成交付', 501)
       const defaults = settings.getTextGenConfig()
 
       // Muse2API：后端必须存在且已启用视频能力；参考素材先校验归属再入队。
       let referenceAssetIds: string[] = []
       if (engine === 'muse2api') {
+        if (deps.localVideoOnly) return error('独立版仅在本机合成新视频', 409)
         if (!body.backendId) return error('Muse2API 视频需要选择 Muse 后端 backendId', 400)
         const museBackend = settings.listBackends().find((b) => b.id === body.backendId)
         if (!museBackend || museBackend.kind !== 'muse2api' || !museBackend.muse) return error('指定的 Muse 后端不存在', 404)

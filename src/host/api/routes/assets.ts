@@ -1,3 +1,5 @@
+import { createReadStream, statSync } from 'node:fs'
+import { Readable } from 'node:stream'
 import { error, json, normalizeTags, type ApiDeps, type RegisterRoute } from './shared'
 import { isPrivateAsset } from '../../storage/assetRepository'
 
@@ -5,17 +7,37 @@ import { isPrivateAsset } from '../../storage/assetRepository'
 export function registerAssetRoutes(deps: ApiDeps, register: RegisterRoute) {
   const { assets } = deps
 
-  register('/api/paipiange.asset', ['GET'], async (request) => {
-      const id = new URL(request.url).searchParams.get('id') ?? ''
-      if (!id) return error('缺少 id')
-      if (isPrivateAsset(assets.getById(id))) return error('私有素材请通过所属童话书访问', 403)
-      const asset = assets.getById(id)
-      if (!asset) return error('素材不存在', 404)
-      const { readFileSync } = await import('node:fs')
-      const buffer = readFileSync(assets.resolveAbsolutePath(asset))
-      return new Response(new Uint8Array(buffer), {
-        headers: { 'Content-Type': asset.mimeType, 'Cache-Control': 'no-store' },
-      })
+  register('/api/paipiange.asset', ['GET', 'HEAD'], (request) => {
+    const id = new URL(request.url).searchParams.get('id') ?? ''
+    if (!id) return error('缺少 id')
+    const asset = assets.getById(id)
+    if (isPrivateAsset(asset)) return error('私有素材请通过所属童话书访问', 403)
+    if (!asset) return error('素材不存在', 404)
+    const path = assets.resolveAbsolutePath(asset)
+    let size: number
+    try { size = statSync(path).size } catch { return error('素材文件不存在', 404) }
+    const headers = new Headers({ 'Content-Type': asset.mimeType, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' })
+    let start = 0
+    let end = size - 1
+    const range = request.headers.get('Range')
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+      if (match && (match[1] || match[2])) {
+        if (!match[1]) start = Math.max(0, size - Number(match[2]))
+        else {
+          start = Number(match[1])
+          if (match[2]) end = Math.min(end, Number(match[2]))
+        }
+      }
+      if (!match || (!match[1] && !match[2]) || start > end) {
+        headers.set('Content-Range', `bytes */${size}`)
+        return new Response(null, { status: 416, headers })
+      }
+      headers.set('Content-Range', `bytes ${start}-${end}/${size}`)
+    }
+    headers.set('Content-Length', String(end - start + 1))
+    const stream = request.method !== 'HEAD' && size ? Readable.toWeb(createReadStream(path, { start, end, signal: request.signal })) : null
+    return new Response(stream as ReadableStream<Uint8Array> | null, { status: range ? 206 : 200, headers })
   })
 
   // NOTE: distinct path — dsh's webserver treats the exact route string as a
@@ -140,10 +162,18 @@ export function registerAssetRoutes(deps: ApiDeps, register: RegisterRoute) {
 
   register('/api/paipiange.asset.upload', ['POST'], async (request) => {
       const sourceCreationId = new URL(request.url).searchParams.get('creationId') ?? undefined
-      const mimeType = request.headers.get('Content-Type') ?? 'application/octet-stream'
+      let mimeType = request.headers.get('Content-Type') ?? 'application/octet-stream'
+      let name = request.headers.get('X-File-Name') ?? `upload-${Date.now()}`
+      let buffer: Buffer
+      if (/^multipart\/form-data\b/i.test(mimeType)) {
+        const form = await request.formData().catch(() => null)
+        const file = form?.get('file')
+        if (!file || typeof file === 'string') return error('缺少上传文件')
+        mimeType = file.type || 'application/octet-stream'
+        name = file.name
+        buffer = Buffer.from(await file.arrayBuffer())
+      } else buffer = Buffer.from(await request.arrayBuffer())
       const kind: 'image' | 'file' = mimeType.startsWith('image/') ? 'image' : 'file'
-      const name = request.headers.get('X-File-Name') ?? `upload-${Date.now()}`
-      const buffer = Buffer.from(await request.arrayBuffer())
       if (buffer.byteLength === 0) return error('上传内容为空')
       const record = assets.save({ kind, name, mimeType, data: buffer, sourceCreationId: sourceCreationId ?? null })
       return json({ asset: { id: record.id, kind: record.kind, name: record.name, mimeType: record.mimeType, sizeBytes: record.sizeBytes } }, 201)
