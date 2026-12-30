@@ -35,3 +35,5 @@
 旧版迁移与草稿验收：`pnpm exec vitest run desktop/legacyImport.test.ts src/client/app/browserDrafts.test.ts --maxWorkers 2` 验证旧库与受管素材只读复制、源库不变、外部引用跳过、缺失/大小不符或非空目标拒绝、受保护设置不迁移、任务暂停并清除密钥样式内容、切换后导入内容完整且无迁移快照残留；浏览器草稿白名单导出/导入拒绝未知字段与超限文件。Electron smoke 检查设置页新增“导入旧版数据”“导出浏览器草稿”“导入浏览器草稿”控件可见且高度不小于 44px。旧库导入菜单的干净机全流程复验仍待 P6.2b/P7.2。
 
 基础视频草稿与归档验收：`pnpm exec vitest run src/client/app/desktopBasicVideo.test.ts src/host/desktopVideoArchive.test.ts --maxWorkers 2` 验证五大来源草稿裁剪、字段映射与只读历史归档过滤已入库素材、未托管产物计数。Electron smoke 验证 `desktop.videoarchive` 私有接口、创作记录中的历史视频项目页签、基础视频草稿恢复，以及独立版配乐默认勾选可切换、旁白音色禁用并提示本机离线语音。旧版视频项目仅显示数据库记录和关联素材库文件，OpenMontage 工作目录与未入库渲染文件明确标注不可用。
+
+最新内测包复验：使用本机完整 FFmpeg 7.1 重新执行 `pnpm package:win` 生成 `paipiange-Setup-0.5.5-x64.exe`，安装包 SHA-256 为 `3de277c6f36898b18726f225a0b29048d456295d36e4fd63a3891a27505172c8`，同步更新同名 `.sha256` 与 `.artifacts/windows/DESKTOP_SBOM.json`（258 个组件，含安装包摘要与应用文件清单数量）。针对 `win-unpacked` 可执行文件及随包 `resources` 复跑 `desktop/video-smoke.mjs`，得到 640×360、12 帧、1.024 秒、H.264 + AAC、含旁白 SRT 且中止可取消的 MP4。安装包仍未签名，FFmpeg GPLv3 再分发合规、干净 Windows 安装/升级/卸载与用户试用仍属 P7.1b/P7.2 缺口。
