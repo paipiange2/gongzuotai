@@ -75,7 +75,8 @@
     "release": "pnpm typecheck && pnpm sbom:check && pnpm check:privacy && pnpm test && pnpm build:plugin && pnpm check:bundle && npm pack --pack-destination .artifacts",
     "typecheck:desktop": "tsc -p desktop/tsconfig.json",
     "build:desktop": "vite build --config desktop/vite.config.ts && node desktop/build.mjs",
-    "package:win": "pnpm build:desktop && npm --prefix desktop exec -- electron-builder --projectDir desktop --config electron-builder.yml --win --x64 --publish never"
+    "sbom:desktop": "node desktop/generate-sbom.mjs",
+    "package:win": "pnpm build:desktop && npm --prefix desktop exec -- electron-builder --projectDir desktop --config electron-builder.yml --win --x64 --publish never && node desktop/generate-sbom.mjs"
   },
   "dependencies": {
     "@deepseek-ai/cordis": "^4.1.0",

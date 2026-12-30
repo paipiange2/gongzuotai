@@ -12,4 +12,4 @@
 | FFmpeg / FFprobe 7.1 full build | 随安装包 `resources/bin` 分发，含 `ffmpeg-notices` 中的版本、LICENSE 与 README | 该构建为 GPLv3；仅完成随包与打包版渲染实测，公开再分发前的对应源码提供/书面要约与法务复核仍待完成 |
 | Remotion、外部浏览器与 ComfyUI | 当前不附 Remotion 或模型权重；HTML 本地渲染使用安装包自带的 Electron 渲染模式 | Remotion 特殊许可与打包方案待评估；ComfyUI 由用户配置外部服务 |
 
-内测构建附带桌面应用文件清单，含路径、大小及 SHA-256。清单用于核对复制资源和打包输出；最终 SBOM 仍须覆盖进入渲染器和后台 bundle 的 npm 组件及运行时归属。禁止把用户数据、日志、缓存、凭据或开发环境文件放入安装包。
+内测构建附带桌面应用文件清单，含路径、大小及 SHA-256；`pnpm package:win` 末尾执行 `desktop/generate-sbom.mjs`，生成 `.artifacts/windows/DESKTOP_SBOM.json`，记录 npm 生产组件、Electron、随包 FFmpeg、应用文件清单数量和安装包 SHA-256。FFmpeg 的 GPLv3 再分发源码提供/法务复核仍待完成。禁止把用户数据、日志、缓存、凭据或开发环境文件放入安装包。
