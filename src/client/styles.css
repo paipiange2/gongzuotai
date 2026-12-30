@@ -10305,3 +10305,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pa-root .pa-desktop-backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.pa-root .pa-desktop-backup-actions button { min-height: 44px; }

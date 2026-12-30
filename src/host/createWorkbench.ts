@@ -1259,7 +1259,7 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
   gzh.reconcile()
   gzh.startLocalScheduler()
 
-  return { openmontageRepo, dispose() {
+  return { openmontageRepo, storage, dispose() {
     gzh.stopLocalScheduler()
     generationQueue.stop()
     diehao.dispose()

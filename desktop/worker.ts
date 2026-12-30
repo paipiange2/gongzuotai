@@ -1,4 +1,5 @@
-import { isAbsolute, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
+import { exportWorkspace, stageRestore, switchWorkspace, WorkspaceBackupError } from './workspaceBackup'
 import { Credentials } from '../src/host/storage/Credentials'
 import { createWorkbench } from '../src/host/createWorkbench'
 import { storagePathsAt } from '../src/host/storage/paths'
@@ -10,18 +11,19 @@ type WirePort = {
   start(): void
   close(): void
 }
-type RequestMessage = { type: 'request'; url: string; method: string; headers: [string, string][]; body?: Uint8Array<ArrayBuffer> }
+type RequestMessage = { type: 'request'; url: string; method: string; headers: [string, string][]; body?: Uint8Array<ArrayBuffer>; backup?: { operation: 'export' | 'restore'; directory: string } }
 type Parent = {
   postMessage(value: unknown): void
   on(event: 'message', callback: (event: { data: RequestMessage | { type: 'shutdown' } | { type: 'init'; key: string | null }; ports: WirePort[] }) => void): void
 }
 const parent = (process as NodeJS.Process & { parentPort?: Parent }).parentPort
 if (!parent) throw new Error('Desktop utility process required')
-const directory = process.argv.at(-1)
+const directory = process.argv.at(-1) ?? ''
 if (!directory || !isAbsolute(directory)) throw new Error('Explicit workspace directory required')
 const routes = new Map<string, { methods: readonly string[]; handler: (request: Request) => Response | Promise<Response> }>()
 const inFlight = new Set<AbortController>()
 let stopping = false
+let backupRunning = false
 const key = await new Promise<Buffer | undefined>((resolve) => {
   parent.on('message', ({ data }) => {
     if (data.type === 'init') {
@@ -31,7 +33,8 @@ const key = await new Promise<Buffer | undefined>((resolve) => {
   })
   parent.postMessage({ type: 'init-request' })
 })
-const desktop = await createWorkbench({
+const transition = await switchWorkspace(directory)
+const open = () => createWorkbench({
   paths: storagePathsAt(directory), desktop: true,
   credentials: new Credentials(join(directory, 'credentials'), key),
   restart: () => parent.postMessage({ type: 'restart' }),
@@ -41,6 +44,19 @@ const desktop = await createWorkbench({
     return () => { routes.delete(path) }
   },
 }, { openmontageEnabled: false })
+let restored: 'completed' | 'rolled-back' | undefined
+const desktop = await open().then(async (workbench) => {
+  if (transition) {
+    try { await transition.complete(); restored = 'completed' }
+    catch (error) { workbench.dispose(); throw error }
+  }
+  return workbench
+}).catch(async (error) => {
+  if (!transition) throw error
+  await transition.rollback()
+  restored = 'rolled-back'
+  return open()
+})
 
 parent.on('message', ({ data, ports }) => {
   if (data.type === 'shutdown') {
@@ -51,13 +67,30 @@ parent.on('message', ({ data, ports }) => {
   }
   if (data.type === 'request' && ports[0]) void serve(data, ports[0])
 })
-parent.postMessage({ type: 'ready' })
+parent.postMessage({ type: 'ready', restored })
 
 async function dispatch(data: RequestMessage, signal: AbortSignal) {
   const url = new URL(data.url)
   if (url.protocol !== 'app:' || url.host !== 'studio' || url.username || url.password) return new Response(null, { status: 403 })
   if (data.body && data.body.byteLength > 64 * 1024 * 1024) return new Response(null, { status: 413 })
   if (stopping) return new Response(null, { status: 503 })
+  if (data.backup) {
+    if (data.method !== 'POST' || url.pathname !== '/api/paipiange.desktop.backup.' + data.backup.operation || !isAbsolute(data.backup.directory)) return new Response(null, { status: 403 })
+    if (backupRunning) return Response.json({ error: '已有备份操作在进行' }, { status: 409 })
+    backupRunning = true
+    try {
+      const profile = dirname(directory)
+      const result = data.backup.operation === 'export'
+        ? await exportWorkspace(desktop.storage, data.backup.directory, profile, signal)
+        : await stageRestore(data.backup.directory, profile, signal)
+      return Response.json(result)
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code
+      const message = error instanceof WorkspaceBackupError ? error.message
+        : code === 'ENOSPC' ? '磁盘空间不足，当前工作区没有变更' : '无法完成备份操作，请检查文件是否完整、路径是否可写并重试'
+      return Response.json({ error: message }, { status: 422 })
+    } finally { backupRunning = false }
+  }
   const route = routes.get(url.pathname)
   if (!route) return Response.json({ error: '本地接口不存在' }, { status: 404 })
   if (!route.methods.includes(data.method)) return Response.json({ error: '方法不允许' }, { status: 405 })

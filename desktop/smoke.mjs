@@ -1,11 +1,17 @@
-import { app } from 'electron'
+import { app, dialog } from 'electron'
 import { createServer } from 'node:http'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const mode = process.argv.at(-1)
 const data = app.getPath('userData')
 const report = join(data, `smoke-${mode}.json`)
+const backupLocation = join(data, '..', `${data.split(/[\\/]/).at(-1)}-备份`)
+mkdirSync(backupLocation, { recursive: true })
+dialog.showOpenDialog = async (_window, { title }) => ({ canceled: false, filePaths: [title.includes('恢复')
+  ? join(backupLocation, readdirSync(backupLocation).find((name) => name.endsWith('.paipiange-backup')))
+  : backupLocation] })
+dialog.showMessageBox = async () => ({ response: 1 })
 const credential = 'synthetic-desktop-check'
 const options = { encoding: 'utf8' }
 const fixture = createServer((_request, response) => {
@@ -37,11 +43,21 @@ app.once('browser-window-created', (_event, win) => {
         check(typeof require === 'undefined' && typeof process === 'undefined', 'unexpected Node access')
         check(document.title === '拍片哥工作台' && document.querySelector('.pa-root'), 'workbench renderer missing')
         const list = await (await call('creations')).json()
+        if (mode==='restored') {
+          check(list.creations.some(x=>x.title==='独立版验收草稿') && !list.creations.some(x=>x.title==='恢复前的新增草稿'), 'backup content was not switched')
+          const {backends} = await (await call('backends')).json()
+          check(!backends.some(x=>x.name==='本机传输夹具'), 'credentials should not be restored')
+          return {ok:true, restored:true, credentialsExcluded:true}
+        }
         if(mode==='reopen') {
           check(list.creations.some(x=>x.title==='独立版验收草稿'), 'SQLite draft missing after restart')
           const {backends} = await (await call('backends')).json()
           check(backends.some(x=>x.name==='本机传输夹具' && x.text.apiKey==='' && x.text.hasApiKey), 'credential redaction or restore failed')
-          return {ok:true, reopen:true, credentialRedaction:true}
+          check((await post('creations',{studio:'article',title:'恢复前的新增草稿',topic:'虚构素材',content:'保留在原工作区'})).status===201, 'post-snapshot draft')
+          const restored = await post('desktop.backup.restore', {})
+          const receipt = await restored.json()
+          check(restored.ok && receipt.files >= 2, 'stage restore: ' + JSON.stringify(receipt))
+          return {ok:true, reopen:true, credentialRedaction:true, restoreStaged:true}
         }
         let created = await post('creations',{studio:'article',title:'独立版验收草稿',topic:'虚构素材',content:'本地测试，不是生成结果'})
         check(created.status===201, 'create draft')
@@ -66,9 +82,16 @@ app.once('browser-window-created', (_event, win) => {
         let cancelled = false
         try { await reader.read() } catch { cancelled=true }
         check(cancelled, 'renderer cancellation')
+        const exported = await post('desktop.backup.export', {directory:'ignored'})
+        const receipt = await exported.json()
+        check(exported.ok && receipt.name.endsWith('.paipiange-backup') && receipt.files>=2, 'desktop export: ' + JSON.stringify(receipt))
+        document.querySelector('button[aria-label="设置中心"]').click()
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        const backupControls = [...document.querySelectorAll('.pa-desktop-backup-actions button')].map((b) => ({ label: b.textContent.trim(), height: b.getBoundingClientRect().height }))
+        check(backupControls.some((b) => b.label==='导出备份' && Math.round(b.height)>=44), 'backup controls not present or too small: '+JSON.stringify(backupControls))
         return {ok:true, sqliteWrite:true, formData:true, range:true, streamingFixture:true, cancelled:true, controls:document.querySelectorAll('button').length}
       })(${JSON.stringify(mode)},${JSON.stringify(model)},${JSON.stringify(credential)})`)
-      if (mode !== 'reopen') {
+      if (mode === 'create') {
         const layout = await win.webContents.executeJavaScript(`({ width: innerWidth, height: innerHeight, overflow: document.documentElement.scrollWidth > innerWidth })`)
         if (layout.width !== 1280 || layout.height !== 774 || layout.overflow) throw new Error(`1280×774 layout failed: ${JSON.stringify(layout)}`)
         await debuggerSession.sendCommand('Emulation.setDeviceMetricsOverride', { width: 440, height: 700, deviceScaleFactor: 1, mobile: false })
@@ -85,6 +108,11 @@ app.once('browser-window-created', (_event, win) => {
           const path = join(data, 'workspace', file)
           if (existsSync(path) && readFileSync(path).includes(credential)) throw new Error('plaintext credential stored in SQLite')
         }
+      }
+      if (mode === 'restored') {
+        const originals = readdirSync(data).filter((name) => name.startsWith('workspace-before-restore-'))
+        if (originals.length !== 1 || !existsSync(join(data, originals[0], 'paipiange.sqlite'))) throw new Error('Original workspace missing after restore')
+        result.originalPreserved = true
       }
       writeFileSync(report, JSON.stringify(result, null, 2), options)
       clearTimeout(timer)

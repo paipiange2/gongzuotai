@@ -57,7 +57,7 @@ async function readBody(request) {
   } finally { reader.releaseLock() }
 }
 
-async function sendRequest(request) {
+async function sendRequest(request, backup) {
   const process = backend
   if (!available || !process || quitting) return unavailable()
   if (active.size >= 48) return Response.json({ error: '并发请求过多' }, { status: 429 })
@@ -68,7 +68,7 @@ async function sendRequest(request) {
   const { port1, port2 } = new MessageChannelMain()
   return new Promise((resolve) => {
     let streamController, closed = false, sentHeaders = false
-    const timeout = setTimeout(() => close(true), 120_000)
+    const timeout = setTimeout(() => close(true), backup ? 7_200_000 : 120_000)
     const onAbort = () => close(true)
     function close(failed = false) {
       if (closed) return
@@ -107,7 +107,7 @@ async function sendRequest(request) {
       else if (data.type === 'error') close(true)
     })
     port1.start()
-    try { process.postMessage({ type: 'request', url: request.url, method: request.method, headers: [...request.headers], body }, [port2]) }
+    try { process.postMessage({ type: 'request', url: request.url, method: request.method, headers: [...request.headers], body, backup }, [port2]) }
     catch { close(true); port2.close() }
   })
 }
@@ -151,7 +151,10 @@ function startBackend() {
   worker.on('message', (message) => {
     if (backend !== worker) return
     if (message.type === 'init-request') worker.postMessage({ type: 'init', key: unlockCredentials() })
-    else if (message.type === 'ready') { available = true; clearTimeout(deadline) }
+    else if (message.type === 'ready') {
+      available = true; clearTimeout(deadline)
+      if (message.restored === 'rolled-back') void dialog.showMessageBox(win, { type: 'warning', message: '恢复没有生效', detail: '无法启动恢复后的工作区，已切回恢复前的数据。' })
+    }
     else if (message.type === 'restart' && !quitting) {
       setTimeout(() => { relaunched = true; app.relaunch(); app.quit() }, 400).unref()
     }
@@ -166,6 +169,32 @@ function startBackend() {
     else if (++recoveryCount <= 3) setTimeout(startBackend, 750 * recoveryCount)
     else void dialog.showMessageBox(win, { type: 'error', message: '本地工作台服务无法启动', detail: '请重新打开工作台。数据仍位于工作台的独立数据目录。' })
   })
+}
+
+let backupDialogOpen = false
+async function workspaceBackup(request, operation) {
+  if (request.method !== 'POST') return Response.json({ error: '方法不允许' }, { status: 405 })
+  if (!available || !win || win.isDestroyed() || win.webContents.getURL() !== home) return unavailable()
+  if (backupDialogOpen) return Response.json({ error: '已有备份操作在进行' }, { status: 409 })
+  backupDialogOpen = true
+  try {
+    const selected = await dialog.showOpenDialog(win, {
+      title: operation === 'export' ? '选择保存备份的位置' : '选择要恢复的 .paipiange-backup 文件夹',
+      properties: operation === 'export' ? ['openDirectory', 'createDirectory'] : ['openDirectory'],
+    })
+    if (selected.canceled || selected.filePaths.length !== 1) return Response.json({ cancelled: true })
+    if (operation === 'restore') {
+      const confirm = await dialog.showMessageBox(win, {
+        type: 'warning', message: '恢复这个备份？', detail: '工作台会校验备份。重启后切换到备份中的作品，原工作区会保留。连接凭据需要重新配置。',
+        buttons: ['取消', '校验并准备恢复'], defaultId: 0, cancelId: 0, noLink: true,
+      })
+      if (confirm.response !== 1) return Response.json({ cancelled: true })
+    }
+    const response = await sendRequest(request, { operation, directory: selected.filePaths[0] })
+    // Keep the single-operation guard until the worker has finished streaming its small result.
+    return new Response(await response.text(), { status: response.status, headers: response.headers })
+  } catch { return Response.json({ error: '无法完成备份操作，请重试' }, { status: 500 }) }
+  finally { backupDialogOpen = false }
 }
 
 function openWindow(studioSession) {
@@ -215,6 +244,8 @@ else {
         const origin = request.headers.get('Origin')
         const referer = request.headers.get('Referer')
         if ((origin && origin !== studio) || (referer && !isStudio(referer)) || request.headers.get('Sec-Fetch-Mode') === 'navigate') return new Response(null, { status: 403 })
+        if (pathname === '/api/paipiange.desktop.backup.export') return workspaceBackup(request, 'export')
+        if (pathname === '/api/paipiange.desktop.backup.restore') return workspaceBackup(request, 'restore')
         return sendRequest(request)
       }
       const file = files.get(pathname === '/' ? '/index.html' : pathname)
