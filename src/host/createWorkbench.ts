@@ -1154,7 +1154,7 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
               sceneCount: body.sceneCount,
               voice: body.voice?.trim() || undefined,
               ttsProxy: body.ttsProxy?.trim() || undefined,
-              music: runtime.desktop ? false : body.music,
+              music: body.music,
               aspectRatio: body.aspectRatio,
               durationSec: body.durationSec,
               fps: body.fps,

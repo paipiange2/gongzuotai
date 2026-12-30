@@ -10,17 +10,38 @@ const require = createRequire(import.meta.url)
 const esbuild = createRequire(require.resolve('vite/package.json'))('esbuild')
 await mkdir(output, { recursive: true })
 const entry = join(output, 'video-tools.mjs')
+process.env.PAIPIANGE_LOCAL_TTS = process.env.PAIPIANGE_LOCAL_TTS || '1'
 await esbuild.build({
-  stdin: { contents: "export * from './src/host/videogen/renderer'; export * from './src/host/videogen/encoder'", resolveDir: root },
+  stdin: { contents: "export * from './src/host/videogen/renderer'; export * from './src/host/videogen/encoder'; export * from './src/host/videogen/musicService'; export * from './src/host/videogen/ttsService'", resolveDir: root },
   outfile: entry, bundle: true, platform: 'node', format: 'esm',
   banner: { js: "import {createRequire} from 'node:module'; const require = createRequire(import.meta.url);" },
 })
-const { renderHtmlToMjpeg, encodeMjpegToMp4, findFfmpeg } = await import(pathToFileURL(entry).href)
+const { renderHtmlToMjpeg, encodeMjpegToMp4, mixVideoWithNarrationAndMusic, generateAmbientMusic, synthesizeNarrationTrack, findFfmpeg } = await import(pathToFileURL(entry).href)
 const html = await readFile(join(desktop, 'sample.html'), 'utf8')
 const frames = await renderHtmlToMjpeg({ html, totalFrames: 12, fps: 12, width: 640, height: 360, outDir: output })
+const abortController = new AbortController()
+setTimeout(() => abortController.abort(), 120)
+let renderCancelled = false
+try {
+  await renderHtmlToMjpeg({ html, totalFrames: 120, fps: 24, width: 640, height: 360, outDir: join(output, 'cancel'), signal: abortController.signal })
+} catch { renderCancelled = abortController.signal.aborted }
+if (!renderCancelled) throw new Error('Renderer cancellation did not stop the Electron render process')
+const silentMp4 = join(output, '离线验收.mp4')
+await encodeMjpegToMp4({ ...frames, outMp4Path: silentMp4 })
+const narration = await synthesizeNarrationTrack({ narrations: ['拍片哥工作台本地旁白测试'], sceneDurs: [frames.totalFrames / frames.fps], signal: AbortSignal.timeout(60_000) })
+if (!narration?.trackPath || !narration.srtPaths.length) throw new Error('Local narration synthesis failed')
+const { readFileSync, existsSync } = await import('node:fs')
+if (!existsSync(narration.trackPath) || !readFileSync(narration.srtPaths[0], 'utf8').includes('-->')) throw new Error('Narration or SRT missing')
+const musicPath = join(output, 'music.wav')
+generateAmbientMusic(musicPath, { durationSec: frames.totalFrames / frames.fps, volume: 0.35 })
 const outMp4Path = join(output, '离线验收.mp4')
-await encodeMjpegToMp4({ ...frames, outMp4Path })
+const silentBackup = join(output, '离线验收-无声.mp4')
+const { copyFileSync } = await import('node:fs')
+copyFileSync(silentMp4, silentBackup)
+await mixVideoWithNarrationAndMusic({ videoPath: silentBackup, narrationPath: narration.trackPath, musicPath, outMp4Path })
 const probe = JSON.parse(execFileSync(findFfmpeg().ffprobe, ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', outMp4Path], { encoding: 'utf8', windowsHide: true }))
 const video = probe.streams.find((stream) => stream.codec_type === 'video')
+const audio = probe.streams.find((stream) => stream.codec_type === 'audio')
 if (!video || video.codec_name !== 'h264' || video.width !== 640 || video.height !== 360 || Number(video.nb_frames) !== 12) throw new Error('Invalid MP4 sample')
-console.log(JSON.stringify({ codec: video.codec_name, width: video.width, height: video.height, frames: Number(video.nb_frames), seconds: Number(probe.format.duration) }))
+if (!audio || audio.codec_name !== 'aac') throw new Error('Missing mixed AAC narration/music track')
+console.log(JSON.stringify({ codec: video.codec_name, width: video.width, height: video.height, frames: Number(video.nb_frames), audio: audio.codec_name, seconds: Number(probe.format.duration), narrationSrt: true, cancelled: renderCancelled }))

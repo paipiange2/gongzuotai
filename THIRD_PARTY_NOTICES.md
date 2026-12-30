@@ -101,7 +101,7 @@ npm 发行包（`package.json` 的 `files` 白名单）只包含：`lib/`、`loc
 
 | 组件 | 版本/许可证 | 使用方式 |
 | --- | --- | --- |
-| FFmpeg / FFprobe | 7.1-full_build，GPL/version3 构建（GPL-3.0-or-later） | 仅调用用户 PATH 中的外部可执行文件，不在 npm 包中分发；若再分发该二进制需自行履行 GPLv3 源码/许可义务，或改用 LGPL 构建 |
+| FFmpeg / FFprobe | 7.1-full_build，GPL/version3 构建（GPL-3.0-or-later） | npm 包仍不分发二进制；Windows 独立安装包在 `resources/bin` 随附该二进制及 `resources/ffmpeg-notices` 中的版本、LICENSE 与 README。GPLv3 再分发所需的对应源码提供/书面要约与法务复核尚未完成，公开分发前必须补齐或改用 LGPL 构建 |
 | Node.js（OpenMontage 隔离运行时） | 22.23.4，MIT | 引擎安装器从 nodejs.org 官方地址下载并校验 SHA-256 到隔离目录；不随插件包分发 |
 | HyperFrames | 0.10.46，Apache-2.0 | 可选外部 CLI；当前运行时禁用且不打包。若后续启用/捆绑需重新审计依赖、字体与 NOTICE |
 

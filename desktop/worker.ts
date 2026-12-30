@@ -1,6 +1,7 @@
 import { dirname, isAbsolute, join } from 'node:path'
 import { exportWorkspace, stageRestore, switchWorkspace, WorkspaceBackupError } from './workspaceBackup'
 import { inspectLegacyWorkspace } from './legacyPreflight'
+import { stageLegacyImport } from './legacyImport'
 import { Credentials } from '../src/host/storage/Credentials'
 import { createWorkbench } from '../src/host/createWorkbench'
 import { storagePathsAt } from '../src/host/storage/paths'
@@ -12,7 +13,7 @@ type WirePort = {
   start(): void
   close(): void
 }
-type RequestMessage = { type: 'request'; url: string; method: string; headers: [string, string][]; body?: Uint8Array<ArrayBuffer>; backup?: { operation: 'export' | 'restore' | 'inspect'; directory: string } }
+type RequestMessage = { type: 'request'; url: string; method: string; headers: [string, string][]; body?: Uint8Array<ArrayBuffer>; backup?: { operation: 'export' | 'restore' | 'inspect' | 'import'; directory: string } }
 type Parent = {
   postMessage(value: unknown): void
   on(event: 'message', callback: (event: { data: RequestMessage | { type: 'shutdown' } | { type: 'ping' } | { type: 'init'; key: string | null; recovering: boolean }; ports: WirePort[] }) => void): void
@@ -86,7 +87,8 @@ async function dispatch(data: RequestMessage, signal: AbortSignal) {
       const result = data.backup.operation === 'export'
         ? await exportWorkspace(desktop.storage, data.backup.directory, profile, signal)
         : data.backup.operation === 'inspect' ? await inspectLegacyWorkspace(data.backup.directory, profile, signal)
-          : await stageRestore(data.backup.directory, profile, signal)
+          : data.backup.operation === 'import' ? await stageLegacyImport(data.backup.directory, profile, desktop.storage, signal)
+            : await stageRestore(data.backup.directory, profile, signal)
       return Response.json(result)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException)?.code

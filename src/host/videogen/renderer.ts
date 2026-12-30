@@ -64,10 +64,17 @@ class CdpClient {
 export interface BrowserBin {
   path: string
   label: string
+  args?: string[]
+  electron?: boolean
 }
 
-/** 定位本机可用的无头浏览器（优先 Edge，其次 Chrome）。 */
+/** 定位可用的渲染浏览器：优先安装包内置 Electron 渲染进程或显式配置，其次本机 Edge/Chrome。 */
 export function findBrowser(): BrowserBin | null {
+  const explicit = process.env.PAIPIANGE_BROWSER_PATH?.trim()
+  if (explicit && existsSync(explicit)) {
+    const app = process.env.PAIPIANGE_BROWSER_APP?.trim()
+    return { path: explicit, label: '内置渲染器', args: app ? [app] : [], electron: true }
+  }
   const candidates: BrowserBin[] = [
     { path: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', label: 'Edge' },
     { path: 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', label: 'Edge' },
@@ -131,7 +138,9 @@ async function launchBrowser(browser: BrowserBin, width: number, height: number,
   const proc = spawn(
     browser.path,
     [
-      '--headless=new',
+      ...(browser.electron ? [] : ['--headless=new']),
+      ...(browser.args ?? []),
+      ...(browser.electron ? ['--disable-gpu', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling'] : []),
       '--remote-debugging-port=0',
       `--user-data-dir=${userDataDir}`,
       '--disable-gpu-vsync',
@@ -147,7 +156,7 @@ async function launchBrowser(browser: BrowserBin, width: number, height: number,
       `--window-size=${width},${height}`,
       'about:blank',
     ],
-    { stdio: 'ignore', windowsHide: true, signal },
+    { stdio: 'ignore', windowsHide: true, signal, env: browser.electron ? { ...process.env, PAIPIANGE_RENDER_MODE: '1' } : process.env },
   )
 
   let processError: Error | undefined
@@ -255,8 +264,13 @@ export async function renderHtmlToMjpeg(options: RenderHtmlOptions): Promise<Ren
     if (fd !== undefined) closeSync(fd)
     if (child && child.exitCode === null && child.signalCode === null) {
       const ended = new Promise<void>((resolve) => child!.once('close', () => resolve()))
-      child.kill()
-      const grace = new Promise<void>((resolve) => setTimeout(resolve, 2000).unref())
+      if (process.platform === 'win32' && child.pid) {
+        try {
+          const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true })
+          killer.on('error', () => child!.kill())
+        } catch { child.kill() }
+      } else child.kill()
+      const grace = new Promise<void>((resolve) => setTimeout(resolve, 3000).unref())
       await Promise.race([ended, grace])
     }
     server?.closeAllConnections()

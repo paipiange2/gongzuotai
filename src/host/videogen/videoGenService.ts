@@ -378,6 +378,7 @@ async function generateMultiScene(
           sceneDurs: successSceneDurs,
           voice: request.voice,
           proxy,
+          ...(options.signal ? { signal: options.signal } : {}),
         })
         if (result) narrationTrackPath = result.trackPath
       } catch (cause) {

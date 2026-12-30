@@ -9,6 +9,7 @@
 | NSIS | 生成当前用户安装程序 | 构建工具依赖固定在 `desktop/package-lock.json`；发布前核对模板与安装器使用的许可 |
 | 写作风格 | 附带 khazix 规则及其许可声明 | 见 [第三方软件声明](../../THIRD_PARTY_NOTICES.md) |
 | 内置封面、漫画参考、轮播图、目录数据及字体 | 以安装包的文件和打包规则核对 | 名称、版权与再分发来源需要逐项确认；不能以仓库总体许可替代 |
-| Remotion、独立 FFmpeg/ffprobe、外部浏览器与 ComfyUI | 当前不附独立工具或模型权重 | 所选渲染资源的具体版本、许可和安装验证仍待处理 |
+| FFmpeg / FFprobe 7.1 full build | 随安装包 `resources/bin` 分发，含 `ffmpeg-notices` 中的版本、LICENSE 与 README | 该构建为 GPLv3；仅完成随包与打包版渲染实测，公开再分发前的对应源码提供/书面要约与法务复核仍待完成 |
+| Remotion、外部浏览器与 ComfyUI | 当前不附 Remotion 或模型权重；HTML 本地渲染使用安装包自带的 Electron 渲染模式 | Remotion 特殊许可与打包方案待评估；ComfyUI 由用户配置外部服务 |
 
 内测构建附带桌面应用文件清单，含路径、大小及 SHA-256。清单用于核对复制资源和打包输出；最终 SBOM 仍须覆盖进入渲染器和后台 bundle 的 npm 组件及运行时归属。禁止把用户数据、日志、缓存、凭据或开发环境文件放入安装包。

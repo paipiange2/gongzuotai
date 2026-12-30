@@ -107,7 +107,7 @@ app.once('browser-window-created', (_event, win) => {
         document.querySelector('button[aria-label="设置中心"]').click()
         await new Promise((resolve) => setTimeout(resolve, 200))
         const backupControls = [...document.querySelectorAll('.pa-desktop-backup-actions button')].map((b) => ({ label: b.textContent.trim(), height: b.getBoundingClientRect().height }))
-        check(['导出备份', '预检旧版数据'].every(label => backupControls.some(b => b.label===label && Math.round(b.height)>=44)), 'backup controls not present or too small: '+JSON.stringify(backupControls))
+        check(['导出备份', '预检旧版数据', '导入旧版数据', '导出浏览器草稿', '导入浏览器草稿'].every(label => backupControls.some(b => b.label===label && Math.round(b.height)>=44)), 'backup controls not present or too small: '+JSON.stringify(backupControls))
         return {ok:true, sqliteWrite:true, formData:true, range:true, streamingFixture:true, cancelled:true, legacyPreflight:true, controls:document.querySelectorAll('button').length}
       })(${JSON.stringify(mode)},${JSON.stringify(model)},${JSON.stringify(credential)})`)
       if (mode === 'create') {

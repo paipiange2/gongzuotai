@@ -6,6 +6,7 @@
 import { ArrowCounterClockwise, Database, DownloadSimple, Plus } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { createBackup, downloadBackup, getBackupPolicy, listBackups, restartApp, restoreBackup, setBackupPolicy, type BackupPolicy, type BackupRecord } from './hostClient'
+import { downloadBrowserDrafts } from './browserDrafts'
 
 interface ToastFn {
   (message: string, tone?: 'info' | 'success' | 'warning'): void
@@ -115,7 +116,10 @@ export function BackupSettings({ onToast }: { onToast: ToastFn }) {
       <div className="pa-backup-settings">
         <div className="pa-backup-settings__head">
           <div><h2>备份与恢复</h2><p>手动创建本地数据快照，可下载到磁盘；恢复会覆盖当前数据并自动重启生效。</p></div>
-          <button type="button" className="pa-secondary-button" onClick={onCreate} disabled={busy}><Plus aria-hidden="true" size={16} />{busy ? '创建中…' : '创建备份'}</button>
+          <div className="pa-desktop-backup-actions">
+            <button type="button" className="pa-secondary-button" onClick={onCreate} disabled={busy}><Plus aria-hidden="true" size={16} />{busy ? '创建中…' : '创建备份'}</button>
+            <button type="button" className="pa-secondary-button" onClick={() => { try { const result = downloadBrowserDrafts(); onToast(`已导出 ${result.entries} 项浏览器草稿`, 'success') } catch (cause) { onToast(cause instanceof Error ? cause.message : '草稿导出失败', 'warning') } }}>导出浏览器草稿</button>
+          </div>
         </div>
         <p className="pa-muted">备份包含完整数据库、模型配置以及童话书昵称、正文、私有素材引用和任务提示词；不包含图片文件本身。请勿公开或上传备份。删除原照不会清除旧备份或供应商副本；恢复后的童话书任务会暂停，核对费用后须手动继续。</p>
         {policy && (

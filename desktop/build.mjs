@@ -1,7 +1,9 @@
 import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -41,6 +43,38 @@ for (const [directory, file, name] of datasets) {
   JSON.parse(text)
   await writeFile(backend(join('datasets', name)), text)
 }
+function findFfmpegDir() {
+  const explicit = process.env.PAIPIANGE_FFMPEG_DIR
+  const exe = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'
+  const candidates = []
+  if (explicit) candidates.push(explicit, join(explicit, 'bin'))
+  for (const dir of (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':')) if (dir) candidates.push(dir)
+  for (const dir of candidates) if (existsSync(join(dir, exe))) return dir
+  return ''
+}
+async function copyRenderResources() {
+  await rm(join(target, 'resources'), { recursive: true, force: true })
+  const source = findFfmpegDir()
+  if (!source) return
+  const exe = process.platform === 'win32' ? '.exe' : ''
+  const bin = join(target, 'resources', 'bin')
+  await mkdir(bin, { recursive: true })
+  await cp(join(source, `ffmpeg${exe}`), join(bin, `ffmpeg${exe}`))
+  await cp(join(source, `ffprobe${exe}`), join(bin, `ffprobe${exe}`))
+  const notices = join(target, 'resources', 'ffmpeg-notices')
+  await mkdir(notices, { recursive: true })
+  try {
+    const version = execFileSync(join(source, `ffmpeg${exe}`), ['-version'], { encoding: 'utf8', windowsHide: true }).split(/\r?\n/).slice(0, 3).join('\n')
+    await writeFile(join(notices, 'VERSION.txt'), version + '\n')
+  } catch { /* version text is optional */ }
+  for (const base of [source, dirname(source), join(dirname(source), '..')]) {
+    for (const name of ['LICENSE', 'LICENSE.txt', 'README.txt', 'README']) {
+      const file = join(base, name)
+      if (existsSync(file)) await cp(file, join(notices, name === 'LICENSE' ? 'LICENSE-ffmpeg.txt' : name === 'LICENSE.txt' ? 'LICENSE-ffmpeg.txt' : name), { force: true })
+    }
+  }
+}
+await copyRenderResources()
 await cp(join(desktop, 'main.mjs'), join(target, 'main.mjs'))
 await cp(join(root, 'LICENSE'), join(target, 'LICENSE'))
 await cp(join(root, 'THIRD_PARTY_NOTICES.md'), join(target, 'THIRD_PARTY_NOTICES.md'))
@@ -61,6 +95,6 @@ async function inventory(name) {
   return [{ name, bytes: item.size, sha256: hash.digest('hex') }]
 }
 
-const included = ['LICENSE', 'LICENSE.better-sqlite3.txt', 'THIRD_PARTY_NOTICES.md', 'WINDOWS.md', 'backend', 'engines/writing-styles', 'main.mjs', 'package.json', 'renderer']
+const included = ['LICENSE', 'LICENSE.better-sqlite3.txt', 'THIRD_PARTY_NOTICES.md', 'WINDOWS.md', 'backend', 'engines/writing-styles', 'main.mjs', 'package.json', 'renderer', ...(existsSync(join(target, 'resources')) ? ['resources'] : [])]
 const files = (await Promise.all(included.map(inventory))).flat()
 await writeFile(join(target, 'application-files.json'), JSON.stringify({ version: pkg.version, platform: 'win32-x64', files }, null, 2) + '\n')

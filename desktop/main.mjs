@@ -11,6 +11,18 @@ const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inl
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true,
 } }])
+if (process.env.PAIPIANGE_RENDER_MODE === '1') {
+  app.on('window-all-closed', () => {})
+  app.whenReady().then(() => {
+    const renderWindow = new BrowserWindow({ show: false, width: 1280, height: 720, x: -32000, y: -32000, paintWhenInitiallyHidden: true, webPreferences: {
+      sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, backgroundThrottling: false,
+    } })
+    globalThis.__paipiangeRenderWindow = renderWindow
+    renderWindow.setPosition(-32000, -32000)
+    renderWindow.showInactive()
+    void renderWindow.loadURL('about:blank')
+  }).catch(() => app.exit(1))
+} else {
 
 function isStudio(value) {
   try {
@@ -145,8 +157,16 @@ function unlockCredentials() {
 
 function startBackend() {
   if (quitting) return
+  const resourcesRoot = app.isPackaged ? process.resourcesPath : join(appDir, 'resources')
   const worker = utilityProcess.fork(join(appDir, 'backend', 'worker.mjs'), [join(workspaceData, 'workspace')], {
     serviceName: '拍片哥工作台后台', stdio: 'ignore',
+    env: {
+      ...process.env,
+      PAIPIANGE_RESOURCES_DIR: resourcesRoot,
+      PAIPIANGE_BROWSER_PATH: process.execPath,
+      PAIPIANGE_LOCAL_TTS: '1',
+      ...(app.isPackaged ? {} : { PAIPIANGE_BROWSER_APP: appDir }),
+    },
   })
   backend = worker
   let healthySince = 0
@@ -248,14 +268,18 @@ async function workspaceBackup(request, operation) {
   backupDialogOpen = true
   try {
     const selected = await dialog.showOpenDialog(win, {
-      title: operation === 'export' ? '选择保存备份的位置' : operation === 'inspect' ? '选择包含 paipiange.sqlite 的旧版工作台目录' : '选择要恢复的 .paipiange-backup 文件夹',
+      title: operation === 'export' ? '选择保存备份的位置' : operation === 'inspect' ? '选择包含 paipiange.sqlite 的旧版工作台目录' : operation === 'import' ? '选择要导入的旧版工作台目录' : '选择要恢复的 .paipiange-backup 文件夹',
       properties: operation === 'export' ? ['openDirectory', 'createDirectory'] : ['openDirectory'],
     })
     if (selected.canceled || selected.filePaths.length !== 1) return Response.json({ cancelled: true })
-    if (operation === 'restore') {
+    if (operation === 'restore' || operation === 'import') {
       const confirm = await dialog.showMessageBox(win, {
-        type: 'warning', message: '恢复这个备份？', detail: '工作台会校验备份。重启后切换到备份中的作品，原工作区会保留。连接凭据需要重新配置。',
-        buttons: ['取消', '校验并准备恢复'], defaultId: 0, cancelId: 0, noLink: true,
+        type: 'warning',
+        message: operation === 'import' ? '从旧版导入到这个工作台？' : '恢复这个备份？',
+        detail: operation === 'import'
+          ? '仅允许导入空白目标，旧库只读。工作台会复制受管素材、核对旧库完整性，并排除连接凭据。重启后切换，原工作区会保留。'
+          : '工作台会校验备份。重启后切换到备份中的作品，原工作区会保留。连接凭据需要重新配置。',
+        buttons: ['取消', operation === 'import' ? '校验并准备导入' : '校验并准备恢复'], defaultId: 0, cancelId: 0, noLink: true,
       })
       if (confirm.response !== 1) return Response.json({ cancelled: true })
     }
@@ -324,6 +348,7 @@ else {
         if (pathname === '/api/paipiange.desktop.backup.export') return workspaceBackup(request, 'export')
         if (pathname === '/api/paipiange.desktop.backup.restore') return workspaceBackup(request, 'restore')
         if (pathname === '/api/paipiange.desktop.backup.inspect') return workspaceBackup(request, 'inspect')
+        if (pathname === '/api/paipiange.desktop.backup.import') return workspaceBackup(request, 'import')
         if (pathname === '/api/paipiange.desktop.status') {
           if (request.method !== 'GET') return Response.json({ error: '方法不允许' }, { status: 405 })
           return Response.json({ state: available ? 'ready' : recoveryCount > 3 ? 'unavailable' : recoveryCount ? 'recovering' : 'starting', counts, interrupted })
@@ -341,4 +366,6 @@ else {
     openWindow(studioSession)
     createTray()
   }).catch(() => { if (!relaunched) dialog.showErrorBox('拍片哥工作台', '无法初始化桌面工作台'); app.quit() })
+}
+
 }
