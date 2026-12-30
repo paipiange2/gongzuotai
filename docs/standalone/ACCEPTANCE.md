@@ -33,3 +33,5 @@
 本地渲染打包验收：`PAIPIANGE_FFMPEG_DIR=<本机完整 FFmpeg 目录> pnpm package:win` 将 `ffmpeg.exe`/`ffprobe.exe` 与版本、LICENSE、README 复制到桌面资源并写入文件清单和安装包。`node desktop/video-smoke.mjs` 使用内置 Electron 渲染模式（`PAIPIANGE_RENDER_MODE=1`）逐帧截图、随包 FFmpeg 编码，实测 Windows 本机离线语音旁白 + SRT + 程序化配乐混音得到 640×360、12 帧、1.024 秒、H.264 + AAC 的 MP4，并验证渲染中止会终止子进程；同一脚本对 `win-unpacked` 打包版可执行文件和 `resources` 再跑通过。安装包为未签名内测包，FFmpeg 为 GPLv3 构建，再分发合规复核仍待完成。
 
 旧版迁移与草稿验收：`pnpm exec vitest run desktop/legacyImport.test.ts src/client/app/browserDrafts.test.ts --maxWorkers 2` 验证旧库与受管素材只读复制、源库不变、外部引用跳过、缺失/大小不符或非空目标拒绝、受保护设置不迁移、任务暂停并清除密钥样式内容、切换后导入内容完整且无迁移快照残留；浏览器草稿白名单导出/导入拒绝未知字段与超限文件。Electron smoke 检查设置页新增“导入旧版数据”“导出浏览器草稿”“导入浏览器草稿”控件可见且高度不小于 44px。旧库导入菜单的干净机全流程复验仍待 P6.2b/P7.2。
+
+基础视频草稿与归档验收：`pnpm exec vitest run src/client/app/desktopBasicVideo.test.ts src/host/desktopVideoArchive.test.ts --maxWorkers 2` 验证五大来源草稿裁剪、字段映射与只读历史归档过滤已入库素材、未托管产物计数。Electron smoke 验证 `desktop.videoarchive` 私有接口、创作记录中的历史视频项目页签、基础视频草稿恢复，以及独立版配乐默认勾选可切换、旁白音色禁用并提示本机离线语音。旧版视频项目仅显示数据库记录和关联素材库文件，OpenMontage 工作目录与未入库渲染文件明确标注不可用。

@@ -31,6 +31,7 @@ import {
 } from '../hostClient'
 import { createClientRequestId } from '../videoStudio/videoStudioModel'
 import { Lightbox } from '../Lightbox'
+import { buildComicBasicVideoDraft, isDesktopApp, prepareBasicVideoDraft } from '../desktopBasicVideo'
 import { getComicVideoImportEligibility } from './comicVideoImportModel'
 import type { ComicPanelRecord, ComicProjectRecord, ComicStage, ComicToast } from './types'
 
@@ -104,6 +105,12 @@ export function ComicPreview({
     if (videoImportingRef.current) return
     if (!videoEligibility.eligible) {
       onToast(videoEligibility.reason, 'warning')
+      return
+    }
+    if (isDesktopApp()) {
+      prepareBasicVideoDraft(buildComicBasicVideoDraft(project, title, description))
+      onToast('已将漫画作品转为本地基础视频草稿，正在打开基础视频工坊；原漫画未修改', 'success')
+      if (onVideoCreated) onVideoCreated('')
       return
     }
     videoImportingRef.current = true

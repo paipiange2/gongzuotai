@@ -21,6 +21,7 @@ import {
   imageStatusLabels, readStorybookUpload, saveLastModelPicks, selectedPage, settingsEqual, storybookError,
 } from './storybookState'
 import { useStorybook } from './useStorybook'
+import { buildStorybookBasicVideoDraft, isDesktopApp, prepareBasicVideoDraft } from '../desktopBasicVideo'
 import { getStorybookVideoImportEligibility } from './storybookVideoImportModel'
 import { HostError, importOpenMontageStorybookProject } from '../hostClient'
 import { createClientRequestId } from '../videoStudio/videoStudioModel'
@@ -198,6 +199,13 @@ export function StorybookEditor({ bookId, initialPageId, backends, modelError, o
     }
     if (dirty || busy) {
       setVideoImportError('请先等待自动保存完成并确认没有进行中的后台任务，再生成动画故事')
+      return
+    }
+    if (isDesktopApp()) {
+      prepareBasicVideoDraft(buildStorybookBasicVideoDraft(detail))
+      setVideoImportError('')
+      setVideoImportNotice('已将当前童话书转为本地基础视频草稿，正在打开基础视频工坊；原童话书未修改。')
+      if (onVideoCreated) onVideoCreated('')
       return
     }
     const fingerprint = `${detail.book.id}:${detail.book.revision}:${detail.book.updatedAt}`

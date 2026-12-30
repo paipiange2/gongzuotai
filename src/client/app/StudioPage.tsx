@@ -73,7 +73,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
   const [videoMultiScene, setVideoMultiScene] = useState(false)
   const [videoSceneCount, setVideoSceneCount] = useState(3)
   const [videoVoice, setVideoVoice] = useState('zh-CN-XiaoxiaoNeural')
-  const [videoMusic, setVideoMusic] = useState(!desktop)
+  const [videoMusic, setVideoMusic] = useState(true)
   const [videoStyleLibrary, setVideoStyleLibrary] = useState<VideoStyleLibrary>({ categories: [], styles: [] })
   const [comfyBackends, setComfyBackends] = useState<Backend[]>([])
   const [museVideoBackends, setMuseVideoBackends] = useState<Backend[]>([])
@@ -442,7 +442,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
           multiScene: videoMultiScene,
           sceneCount: videoMultiScene ? videoSceneCount : undefined,
           voice: videoMultiScene ? videoVoice : undefined,
-          music: desktop ? false : videoMultiScene ? videoMusic : undefined,
+          music: videoMultiScene ? videoMusic : undefined,
           aspectRatio: videoAspect,
           durationSec: videoDuration,
           fps: videoFps,
@@ -746,11 +746,11 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
               )}
               {videoEngine === 'llm' && videoMultiScene && (
                 <>
-                  <label className="pa-field"><span>旁白音色</span><select value={videoVoice} onChange={(event) => setVideoVoice(event.target.value)}>
+                  <label className="pa-field"><span>旁白音色</span><select value={videoVoice} onChange={(event) => setVideoVoice(event.target.value)} disabled={desktop}>
                     {VIDEO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
-                  </select><small>由导演脚本的旁白文案合成语音（edge-tts，需联网）</small></label>
+                  </select><small>{desktop ? '独立版优先使用 Windows 本机系统语音离线合成，并生成 SRT 字幕' : '由导演脚本的旁白文案合成语音（edge-tts，需联网）'}</small></label>
                   <label className="pa-toggle-row">
-                    <input type="checkbox" checked={!desktop && videoMusic} disabled={desktop} onChange={(event) => setVideoMusic(event.target.checked)} />
+                    <input type="checkbox" checked={videoMusic} onChange={(event) => setVideoMusic(event.target.checked)} />
                     <span><strong>背景配乐</strong><small>程序化合成氛围配乐，旁白出现时自动压低（本机离线）</small></span>
                   </label>
                 </>

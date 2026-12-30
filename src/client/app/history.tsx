@@ -13,6 +13,8 @@ import type { CreationRecord, CreationStatus } from './workspaceStore'
 import { batchCreations, type TaskRecord } from './hostClient'
 import { PageIntro, formatLocalTime, statusLabels, studioLabels, type ToastState } from './primitives'
 import { GenerationLogPage } from './GenerationLog'
+import { DesktopVideoArchive } from './DesktopVideoArchive'
+import { isDesktopApp } from './desktopBasicVideo'
 
 export function CreationCard({ creation, onOpen, onStatus, onDelete, selected, onToggleSelect }: {
   creation: CreationRecord
@@ -63,8 +65,9 @@ export function HistoryPage({ creations, onOpen, onStatus, onDelete, onCreate, o
   onToast: (message: string, tone?: ToastState['tone']) => void
   onResumeTask: (task: TaskRecord) => void
 }) {
-  const [tab, setTab] = useState<'drafts' | 'logs'>('drafts')
+  const [tab, setTab] = useState<'drafts' | 'logs' | 'archive'>('drafts')
   const [query, setQuery] = useState('')
+  const desktop = isDesktopApp()
   const [filter, setFilter] = useState<'active' | 'archived'>('active')
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
@@ -109,9 +112,14 @@ export function HistoryPage({ creations, onOpen, onStatus, onDelete, onCreate, o
       <div className="pa-record-tabs">
         <button type="button" className="pa-record-tab" data-active={tab === 'drafts'} onClick={() => setTab('drafts')}>草稿记录</button>
         <button type="button" className="pa-record-tab" data-active={tab === 'logs'} onClick={() => setTab('logs')}>生成记录</button>
+        {desktop && (
+          <button type="button" className="pa-record-tab" data-active={tab === 'archive'} onClick={() => setTab('archive')}>历史视频项目</button>
+        )}
       </div>
 
-      {tab === 'logs' ? (
+      {tab === 'archive' ? (
+        <DesktopVideoArchive onToast={onToast} />
+      ) : tab === 'logs' ? (
         <GenerationLogPage onResume={onResumeTask} onToast={onToast} />
       ) : (
         <>

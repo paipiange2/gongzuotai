@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs
 import { isAbsolute, join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import { PaipiangeDatabase } from './storage/database'
+import { listDesktopVideoArchive } from './desktopVideoArchive'
 import { seedCoupleComicAssets, seedTemplateCovers, downloadMissingBuiltinAssets } from './storage/builtinContent'
 import { CreationRepository } from './storage/creationRepository'
 import { ProjectRepository } from './storage/projectRepository'
@@ -727,6 +728,12 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
           { headers: { 'Cache-Control': 'no-store' } },
       )
     })
+
+    if (runtime.desktop) {
+      register('/api/paipiange.desktop.videoarchive', ['GET'], async () => {
+        return Response.json(listDesktopVideoArchive(storage.db), { headers: { 'Cache-Control': 'no-store' } })
+      })
+    }
 
     register('/api/paipiange.backup.policy', ['GET', 'PATCH'], async (request) => {
       if (runtime.desktop) return Response.json({ error: '桌面备份与恢复暂未开放' }, { status: 501 })

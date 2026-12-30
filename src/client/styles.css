@@ -10316,3 +10316,105 @@
 .pa-root .pa-project-row__copy { display: grid; flex: 1; min-width: 0; }
 .pa-root .pa-project-row__copy small { color: var(--pa-muted); }
 .pa-root .pa-project-empty { color: var(--pa-muted); }
+
+.pa-root .pa-archive {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pa-root .pa-archive-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+
+.pa-root .pa-archive-note h2 {
+  margin: 0 0 6px;
+  color: var(--pa-text);
+  font-size: 16px;
+}
+
+.pa-root .pa-archive-note p,
+.pa-root .pa-archive-count,
+.pa-root .pa-archive-empty,
+.pa-root .pa-archive-warning {
+  margin: 0;
+  color: var(--pa-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pa-root .pa-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pa-root .pa-archive-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.pa-root .pa-archive-card h3 {
+  margin: 0 0 6px;
+  color: var(--pa-text);
+  font-size: 16px;
+}
+
+.pa-root .pa-archive-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  color: var(--pa-text-muted);
+  font-size: 12px;
+}
+
+.pa-root .pa-archive-assets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pa-root .pa-archive-assets li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--pa-border) 80%, transparent);
+  border-radius: 10px;
+}
+
+.pa-root .pa-archive-assets strong {
+  display: block;
+  color: var(--pa-text);
+  font-size: 13px;
+}
+
+.pa-root .pa-archive-assets span {
+  color: var(--pa-text-muted);
+  font-size: 12px;
+}
+
+.pa-root .pa-archive-warning {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pa-warning, #b7791f) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-root .pa-archive * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

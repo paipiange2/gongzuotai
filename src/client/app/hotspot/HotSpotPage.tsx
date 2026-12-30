@@ -83,6 +83,7 @@ import {
 } from '../hostClient'
 import { formatLocalTime, type ToastState } from '../primitives'
 import { createClientRequestId } from '../videoStudio/videoStudioModel'
+import { buildHotspotBasicVideoDraft, isDesktopApp, prepareBasicVideoDraft } from '../desktopBasicVideo'
 import { HotSpotConfigForm } from './HotSpotSettings'
 import hotspotStyles from './hotspot.css?raw'
 
@@ -400,6 +401,13 @@ export function HotSpotPage({
 
   const importHotspotVideo = async (topic: RadarTopic) => {
     if (videoBusyTopicId) return
+    if (isDesktopApp()) {
+      prepareBasicVideoDraft(buildHotspotBasicVideoDraft(topic))
+      setDetail(null)
+      onToast('已将热点条目转为本地基础视频草稿，正在打开基础视频工坊；未调用 RedFox、未自动扣费', 'success')
+      onOpenVideoProject('')
+      return
+    }
     setVideoBusyTopicId(topic.id)
     try {
       const fingerprint = topic.id

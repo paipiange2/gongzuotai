@@ -22,6 +22,7 @@ import { GzhStudioPage } from './gzhStudio/GzhStudioPage'
 import { MuseStudioPage } from './museStudio/MuseStudioPage'
 import { EcomStudioPage } from './ecomStudio/EcomStudioPage'
 import type { EcomVideoDraft } from './ecomStudio/ecomStorage'
+import { prepareBasicVideoDraft } from './desktopBasicVideo'
 import { VideoStudioPage } from './videoStudio/VideoStudioPage'
 import { ErrorBoundary } from './ErrorBoundary'
 import type { OpenMontageStatus, TaskRecord } from './hostClient'
@@ -258,6 +259,7 @@ export function PaipiangeRoot() {
     setGzhTargetProjectId(null)
     setVideoDraft(null)
     setVideoTargetProjectId(projectId)
+    if (desktop) { openStudio('video'); return }
     setStudio(null)
     setActivePage('videoStudio')
     setSelectedCreation(null)
@@ -268,6 +270,7 @@ export function PaipiangeRoot() {
     setComicTargetProjectId(null)
     setVideoDraft(null)
     setVideoTargetProjectId(projectId)
+    if (desktop) { openStudio('video'); return }
     setStudio(null)
     setActivePage('videoStudio')
     setSelectedCreation(null)
@@ -277,6 +280,7 @@ export function PaipiangeRoot() {
   const openVideoProjectFromHotspot = (projectId: string) => {
     setVideoDraft(null)
     setVideoTargetProjectId(projectId)
+    if (desktop) { openStudio('video'); return }
     setStudio(null)
     setActivePage('videoStudio')
     setSelectedCreation(null)
@@ -287,6 +291,7 @@ export function PaipiangeRoot() {
     setStorybookTarget(null)
     setVideoDraft(null)
     setVideoTargetProjectId(projectId)
+    if (desktop) { openStudio('video'); return }
     setStudio(null)
     setActivePage('videoStudio')
     setSelectedCreation(null)
@@ -295,7 +300,14 @@ export function PaipiangeRoot() {
 
   const sendToVideoStudio = (draft: EcomVideoDraft) => {
     if (desktop) {
-      saveStudioDraft('video', { title: draft.title, topic: draft.topic, content: '', style: '', requirement: '', tags: [] })
+      prepareBasicVideoDraft({
+        title: draft.title,
+        topic: draft.topic,
+        content: '',
+        style: '电商带货',
+        requirement: '来源：电商带货工坊口播脚本，已转为本地基础视频草稿；请核对内容后自行生成。',
+        tags: ['电商带货', '基础视频'],
+      })
       openStudio('video')
       return
     }
