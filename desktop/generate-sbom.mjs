@@ -49,8 +49,15 @@ components.push({
     { name: 'desktop:notes', value: 'OpenMontage disabled; Remotion runtime not bundled; FFmpeg GPLv3 compliance review pending' },
   ],
 })
-const installerPath = join(root, '.artifacts', 'windows', `paipiange-Setup-${pkg.version}-x64.exe`)
+const refs = new Set(components.map((item) => item['bom-ref']))
+if (refs.size !== components.length) throw new Error('desktop SBOM contains duplicate bom-ref values')
+for (const required of ['dsh:bundled:better-sqlite3', 'dsh:external:ffmpeg', 'pkg:generic/electron@44.7.0', `pkg:generic/paipiange-desktop@${pkg.version}`]) {
+  if (!refs.has(required)) throw new Error(`desktop SBOM missing required component: ${required}`)
+}
+const installerName = `paipiange-Setup-${pkg.version}-x64.exe`
+const installerPath = join(root, '.artifacts', 'windows', installerName)
 const installerSha256 = existsSync(installerPath) ? createHash('sha256').update(readFileSync(installerPath)).digest('hex') : undefined
+if (installerSha256) writeFileSync(`${installerPath}.sha256`, `${installerSha256}  ${installerName}\n`, 'utf8')
 const output = join(root, '.artifacts', 'windows', 'DESKTOP_SBOM.json')
 const doc = {
   bomFormat: 'CycloneDX',
@@ -76,4 +83,4 @@ const doc = {
   dependencies: [],
 }
 writeFileSync(output, JSON.stringify(doc, null, 2) + '\n', 'utf8')
-console.log(`desktop SBOM written: ${components.length} components${installerSha256 ? ', installer hash recorded' : ''}`)
+console.log(`desktop SBOM written: ${components.length} components${installerSha256 ? ', installer hash and .sha256 recorded' : ''}`)
