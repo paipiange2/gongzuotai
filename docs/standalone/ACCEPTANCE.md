@@ -22,3 +22,4 @@
 打包版补充验收：启动 `win-unpacked` 中的程序并使用隔离测试目录。Chromium 端加载真实工作台根组件，私有健康接口返回 `ok: true`；SQLite `quick_check` 返回 `ok`。检查了 109 个 ASAR 条目，无环境文件、SQLite、日志、用户存储目录和开发模块。安装包相邻的 `.sha256` 可用于校验。以上为本机验证，不代替干净 Windows 新装、升级与卸载。
 
 备份验收：`pnpm exec vitest run desktop/workspaceBackup.test.ts --maxWorkers 2` 验证 65 MiB 文件、SQLite WAL 快照、校验失败与切换中断回滚；`./desktop/smoke.ps1` 在 Windows Electron 中走私有路由与三次启动，以受控目录选择夹具验证导出、恢复、凭据排除和原工作区保留。设置页在 1280×774、440px 和减少动画模式下通过布局检查。凭据、缓存、浏览器草稿、OpenMontage 目录不进便携备份。
+项目中心验收：`pnpm exec vitest run src/host/storage/projectRepository.test.ts` 验证项目与草稿成员关系；`./desktop/smoke.ps1` 验证项目创建、加入当前草稿、重启后列表保留。项目表在启动时幂等创建，不改变既有 schema 版本 39。

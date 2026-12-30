@@ -51,6 +51,7 @@ app.once('browser-window-created', (_event, win) => {
         }
         if(mode==='reopen') {
           check(list.creations.some(x=>x.title==='独立版验收草稿'), 'SQLite draft missing after restart')
+          check((await call('projects').then((reply) => reply.json())).projects.some((item) => item.name==='离线项目中心验收' && item.itemCount===1), 'project missing after restart')
           const {backends} = await (await call('backends')).json()
           check(backends.some(x=>x.name==='本机传输夹具' && x.text.apiKey==='' && x.text.hasApiKey), 'credential redaction or restore failed')
           check((await post('creations',{studio:'article',title:'恢复前的新增草稿',topic:'虚构素材',content:'保留在原工作区'})).status===201, 'post-snapshot draft')
@@ -61,6 +62,14 @@ app.once('browser-window-created', (_event, win) => {
         }
         let created = await post('creations',{studio:'article',title:'独立版验收草稿',topic:'虚构素材',content:'本地测试，不是生成结果'})
         check(created.status===201, 'create draft')
+        const createdBody = await created.json()
+        const projectReply = await post('projects', {name:'离线项目中心验收', description:'虚构验收项目'})
+        check(projectReply.status===201, 'create project')
+        const project = (await projectReply.json()).project
+        const attached = await post('project.item', {projectId:project.id, creationId:createdBody.creation.id})
+        check(attached.status===200 && (await attached.json()).project.itemCount===1, 'attach creation to project')
+        const projectList = await call('projects')
+        check((await projectList.json()).projects.some((item) => item.id===project.id && item.lastCreationId===createdBody.creation.id), 'project list')
         check((await post('health', {})).status===405, 'method allowlist')
         check((await call('missing')).status===404, 'route allowlist')
         check((await post('video.enqueue',{topic:'测试',engine:'muse2api'})).status===409, 'remote video boundary')

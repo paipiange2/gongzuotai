@@ -6,6 +6,7 @@ import type Database from 'better-sqlite3'
 import { getSchemaVersion, latestSchemaVersion, migrateDatabase } from '../src/host/storage/migrations'
 import { loadBetterSqlite3 } from '../src/host/storage/nativeBinding'
 import type { PaipiangeDatabase } from '../src/host/storage/database'
+import { ensureProjectSchema } from '../src/host/storage/projectRepository'
 
 const Sqlite = loadBetterSqlite3() as typeof Database
 const database = 'paipiange.sqlite'
@@ -100,6 +101,7 @@ function checkDatabase(db: Database.Database, files?: Map<string, Entry>) {
   const expected = new Sqlite(':memory:')
   try {
     migrateDatabase(expected, version)
+    ensureProjectSchema(expected)
     if (JSON.stringify(schemaObjects(db)) !== JSON.stringify(schemaObjects(expected))) throw new WorkspaceBackupError('备份数据库结构与工作台不匹配')
   } finally { expected.close() }
   if (db.pragma('integrity_check', { simple: true }) !== 'ok' || (db.pragma('foreign_key_check') as unknown[]).length) throw new WorkspaceBackupError('备份数据库完整性校验失败')
@@ -139,6 +141,7 @@ async function removeTemporary(parent: string, target: string) {
 }
 
 export async function exportWorkspace(storage: PaipiangeDatabase, selected: string, profile: string, signal?: AbortSignal) {
+  ensureProjectSchema(storage.db)
   const parent = await realpath(selected)
   if (inside(await realpath(profile), parent)) throw new WorkspaceBackupError('请选择工作台数据目录以外的位置')
   const id = randomUUID()

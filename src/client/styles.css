@@ -10308,3 +10308,11 @@
 
 .pa-root .pa-desktop-backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
 .pa-root .pa-desktop-backup-actions button { min-height: 44px; }
+.pa-root .pa-project-center { margin-top: 16px; }
+.pa-root .pa-project-create { display: flex; align-items: end; gap: 8px; margin: 10px 0 14px; }
+.pa-root .pa-project-create .pa-field { flex: 1; margin: 0; }
+.pa-root .pa-project-list { display: grid; gap: 6px; }
+.pa-root .pa-project-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--pa-border); }
+.pa-root .pa-project-row__copy { display: grid; flex: 1; min-width: 0; }
+.pa-root .pa-project-row__copy small { color: var(--pa-muted); }
+.pa-root .pa-project-empty { color: var(--pa-muted); }

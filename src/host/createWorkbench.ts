@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { PaipiangeDatabase } from './storage/database'
 import { seedCoupleComicAssets, seedTemplateCovers, downloadMissingBuiltinAssets } from './storage/builtinContent'
 import { CreationRepository } from './storage/creationRepository'
+import { ProjectRepository } from './storage/projectRepository'
 import { SettingsRepository } from './storage/SettingsRepository'
 import { AssetRepository } from './storage/assetRepository'
 import { TemplateRepository } from './storage/templateRepository'
@@ -209,6 +210,7 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
   const storage = await PaipiangeDatabase.open({ dataRoot: config.dataRoot, paths: runtime.paths })
 
   const creations = new CreationRepository(storage.db)
+  const projects = new ProjectRepository(storage.db)
   const settings = new SettingsRepository(storage.db, runtime.credentials)
   const llm = runtime.desktop ? createDesktopLlm(settings) : runtime.llm
   const assets = new AssetRepository(storage.db, storage.paths)
@@ -1236,7 +1238,7 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
       })
     })
 
-    registerApiRoutes({ creations, settings, diehao, localVideoOnly: runtime.desktop, assets, templates, inspirations, savedInspirations, publish, exports, tasks, queue: generationQueue, graphicSessions, storybooks, comics, comicRepo, gzh, hotspot, analytics, wechat, buildImageGen, llm, openmontageEngine, openmontageInstaller, openmontageRepo, openmontageStageQueue, openmontagePipeline, openmontageWorkspace, openmontageLifecycle, openmontageBackups, openmontageResearch, openmontageProposal, openmontageScript, openmontageScenePlan, openmontageAssets, openmontageEdit, openmontageCompose, openmontageDelivery, openmontageComicMotion, openmontageStorybookMotion, openmontageGithubPromo, openmontageReferenceAnalysis, openmontageScreenDemo, openmontageAnimation, openmontageMediaPipeline, openmontageClipPipeline, openmontageSpokesperson, openmontageLocalizationDub, openmontageLlm, openmontageResourceGuard, openmontageDiagnostics }, register)
+    registerApiRoutes({ creations, projects, settings, diehao, localVideoOnly: runtime.desktop, assets, templates, inspirations, savedInspirations, publish, exports, tasks, queue: generationQueue, graphicSessions, storybooks, comics, comicRepo, gzh, hotspot, analytics, wechat, buildImageGen, llm, openmontageEngine, openmontageInstaller, openmontageRepo, openmontageStageQueue, openmontagePipeline, openmontageWorkspace, openmontageLifecycle, openmontageBackups, openmontageResearch, openmontageProposal, openmontageScript, openmontageScenePlan, openmontageAssets, openmontageEdit, openmontageCompose, openmontageDelivery, openmontageComicMotion, openmontageStorybookMotion, openmontageGithubPromo, openmontageReferenceAnalysis, openmontageScreenDemo, openmontageAnimation, openmontageMediaPipeline, openmontageClipPipeline, openmontageSpokesperson, openmontageLocalizationDub, openmontageLlm, openmontageResourceGuard, openmontageDiagnostics }, register)
   } catch (error) {
     for (const dispose of disposers.reverse()) {
       try {

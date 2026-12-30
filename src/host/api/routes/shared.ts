@@ -47,6 +47,7 @@ import type { LocalizationDubRenderer } from '../../openmontage/LocalizationDubR
 import type { ReferenceAnalysisService } from '../../openmontage/ReferenceAnalysisService'
 import type { VideoProjectRepository } from '../../storage/videoProjectRepository'
 import type { CatalogService } from '../../catalogs/CatalogService'
+import type { ProjectRepository } from '../../storage/projectRepository'
 
 /**
  * Shared types and helpers for the Host HTTP API route modules. Kept separate
@@ -55,6 +56,7 @@ import type { CatalogService } from '../../catalogs/CatalogService'
 
 export type ApiDeps = {
   creations: CreationRepository
+  projects: ProjectRepository
   settings: SettingsRepository
   localVideoOnly?: boolean
   diehao?: import('../../muse/DiehaoBatch').DiehaoBatch
