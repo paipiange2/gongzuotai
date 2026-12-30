@@ -1,6 +1,6 @@
 import { ArrowClockwise, Archive, FileArrowDown } from '@phosphor-icons/react'
 import { useCallback, useEffect, useState } from 'react'
-import type { DesktopVideoArchiveResult } from '../../shared/desktop/videoArchive'
+import type { DesktopVideoArchiveAsset, DesktopVideoArchiveResult } from '../../shared/desktop/videoArchive'
 import { getDesktopVideoArchive } from './hostClient'
 import { formatLocalTime, type ToastState } from './primitives'
 
@@ -27,6 +27,7 @@ export function DesktopVideoArchive({ onToast }: { onToast: (message: string, to
   const [data, setData] = useState<DesktopVideoArchiveResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -43,6 +44,28 @@ export function DesktopVideoArchive({ onToast }: { onToast: (message: string, to
   }, [onToast])
 
   useEffect(() => { void load() }, [load])
+
+  const downloadAsset = async (asset: DesktopVideoArchiveAsset) => {
+    if (downloadingId) return
+    setDownloadingId(asset.assetId)
+    try {
+      const response = await fetch(`/api/paipiange.asset?id=${encodeURIComponent(asset.assetId)}`)
+      if (!response.ok) throw new Error(`读取文件失败（HTTP ${response.status}）`)
+      const url = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = url
+      link.download = asset.name.replace(/[\\/:*?"<>|]/g, '_') || 'asset'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      onToast(`已开始下载 ${asset.name}`, 'success')
+    } catch (cause) {
+      onToast(cause instanceof Error ? cause.message : '读取文件失败', 'warning')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
   return (
     <div className="pa-archive">
@@ -96,9 +119,9 @@ export function DesktopVideoArchive({ onToast }: { onToast: (message: string, to
                           <strong>{asset.name}</strong>
                           <span>{asset.type} · {asset.mimeType} · {formatSize(asset.sizeBytes)}</span>
                         </div>
-                        <a className="pa-secondary-button" href={`/api/paipiange.asset?id=${encodeURIComponent(asset.assetId)}`} target="_blank" rel="noreferrer">
-                          <FileArrowDown aria-hidden="true" size={16} />打开文件
-                        </a>
+                        <button type="button" className="pa-secondary-button" disabled={downloadingId === asset.assetId} onClick={() => void downloadAsset(asset)}>
+                          <FileArrowDown aria-hidden="true" size={16} />{downloadingId === asset.assetId ? '正在读取…' : '下载文件'}
+                        </button>
                       </li>
                     ))}
                   </ul>
