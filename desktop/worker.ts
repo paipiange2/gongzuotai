@@ -1,5 +1,6 @@
 import { dirname, isAbsolute, join } from 'node:path'
 import { exportWorkspace, stageRestore, switchWorkspace, WorkspaceBackupError } from './workspaceBackup'
+import { inspectLegacyWorkspace } from './legacyPreflight'
 import { Credentials } from '../src/host/storage/Credentials'
 import { createWorkbench } from '../src/host/createWorkbench'
 import { storagePathsAt } from '../src/host/storage/paths'
@@ -11,10 +12,10 @@ type WirePort = {
   start(): void
   close(): void
 }
-type RequestMessage = { type: 'request'; url: string; method: string; headers: [string, string][]; body?: Uint8Array<ArrayBuffer>; backup?: { operation: 'export' | 'restore'; directory: string } }
+type RequestMessage = { type: 'request'; url: string; method: string; headers: [string, string][]; body?: Uint8Array<ArrayBuffer>; backup?: { operation: 'export' | 'restore' | 'inspect'; directory: string } }
 type Parent = {
   postMessage(value: unknown): void
-  on(event: 'message', callback: (event: { data: RequestMessage | { type: 'shutdown' } | { type: 'init'; key: string | null }; ports: WirePort[] }) => void): void
+  on(event: 'message', callback: (event: { data: RequestMessage | { type: 'shutdown' } | { type: 'ping' } | { type: 'init'; key: string | null; recovering: boolean }; ports: WirePort[] }) => void): void
 }
 const parent = (process as NodeJS.Process & { parentPort?: Parent }).parentPort
 if (!parent) throw new Error('Desktop utility process required')
@@ -24,11 +25,11 @@ const routes = new Map<string, { methods: readonly string[]; handler: (request: 
 const inFlight = new Set<AbortController>()
 let stopping = false
 let backupRunning = false
-const key = await new Promise<Buffer | undefined>((resolve) => {
+const { key, recovering } = await new Promise<{ key?: Buffer; recovering: boolean }>((resolve) => {
   parent.on('message', ({ data }) => {
     if (data.type === 'init') {
       const candidate = typeof data.key === 'string' ? Buffer.from(data.key, 'base64') : undefined
-      resolve(candidate?.byteLength === 32 ? candidate : undefined)
+      resolve({ key: candidate?.byteLength === 32 ? candidate : undefined, recovering: data.recovering === true })
     }
   })
   parent.postMessage({ type: 'init-request' })
@@ -36,6 +37,7 @@ const key = await new Promise<Buffer | undefined>((resolve) => {
 const transition = await switchWorkspace(directory)
 const open = () => createWorkbench({
   paths: storagePathsAt(directory), desktop: true,
+  checkWorkspaceOnOpen: recovering,
   credentials: new Credentials(join(directory, 'credentials'), key),
   restart: () => parent.postMessage({ type: 'restart' }),
   register(path, methods, handler) {
@@ -65,9 +67,10 @@ parent.on('message', ({ data, ports }) => {
     desktop.dispose()
     process.exit(0)
   }
+  if (data.type === 'ping' && !stopping) parent.postMessage({ type: 'pong', counts: desktop.unfinishedCounts() })
   if (data.type === 'request' && ports[0]) void serve(data, ports[0])
 })
-parent.postMessage({ type: 'ready', restored })
+parent.postMessage({ type: 'ready', restored, counts: desktop.unfinishedCounts(), interrupted: desktop.interrupted })
 
 async function dispatch(data: RequestMessage, signal: AbortSignal) {
   const url = new URL(data.url)
@@ -82,12 +85,14 @@ async function dispatch(data: RequestMessage, signal: AbortSignal) {
       const profile = dirname(directory)
       const result = data.backup.operation === 'export'
         ? await exportWorkspace(desktop.storage, data.backup.directory, profile, signal)
-        : await stageRestore(data.backup.directory, profile, signal)
+        : data.backup.operation === 'inspect' ? await inspectLegacyWorkspace(data.backup.directory, profile, signal)
+          : await stageRestore(data.backup.directory, profile, signal)
       return Response.json(result)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException)?.code
       const message = error instanceof WorkspaceBackupError ? error.message
-        : code === 'ENOSPC' ? '磁盘空间不足，当前工作区没有变更' : '无法完成备份操作，请检查文件是否完整、路径是否可写并重试'
+        : data.backup.operation === 'inspect' ? '无法读取旧数据库，请检查目录，或在旧版中正常退出后重试'
+          : code === 'ENOSPC' ? '磁盘空间不足，当前工作区没有变更' : '无法完成备份操作，请检查文件是否完整、路径是否可写并重试'
       return Response.json({ error: message }, { status: 422 })
     } finally { backupRunning = false }
   }

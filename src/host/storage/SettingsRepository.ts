@@ -1,4 +1,5 @@
 import type { Credentials } from './Credentials'
+import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
 import type { Backend, ComfyUiConfig, LlmImageConfig } from '../imagegen/types'
 import type { WechatChannelConfig } from '../publish/WechatPublishService'
@@ -18,6 +19,10 @@ const STORYDIFFUSION_KEY = 'comic.storydiffusion'
 const COMIC_PREFS_KEY = 'comic.prefs'
 const GZH_BROWSER_AUTH_KEY = 'gzh.browser.readonly.auth'
 const REDFOX_KEY = 'redfox.config'
+export const PROTECTED_SETTING_KEYS = Object.freeze([
+  IMAGE_LLM_KEY, IMAGE_COMFYUI_KEY, WECHAT_CHANNEL_KEY, WECHAT_ACCOUNTS_KEY,
+  STORYDIFFUSION_KEY, GZH_BROWSER_AUTH_KEY, REDFOX_KEY, 'backends', 'diehao.mcpKey',
+] as const)
 
 /** 一个公众号账号（多账号管理单元）。appSecret 仅存 Host 侧，前端永远拿不到明文。 */
 export interface WechatAccount {
@@ -83,10 +88,7 @@ export class SettingsRepository {
   constructor(private readonly db: Database.Database, private readonly credentials?: Credentials) {}
 
   private protects(key: string) {
-    return this.credentials && new Set([
-      IMAGE_LLM_KEY, IMAGE_COMFYUI_KEY, WECHAT_CHANNEL_KEY, WECHAT_ACCOUNTS_KEY,
-      STORYDIFFUSION_KEY, GZH_BROWSER_AUTH_KEY, REDFOX_KEY, this.BACKENDS_KEY, 'diehao.mcpKey',
-    ]).has(key)
+    return this.credentials && PROTECTED_SETTING_KEYS.includes(key as typeof PROTECTED_SETTING_KEYS[number])
   }
 
   private read(key: string) {
@@ -603,6 +605,7 @@ export class SettingsRepository {
   }
 
   private newBackendId(): string {
+    if (this.credentials) return `backend-${randomUUID()}`
     const all = this.readAllBackends()
     const existing = new Set(all.map((b) => b.id))
     let n = 1

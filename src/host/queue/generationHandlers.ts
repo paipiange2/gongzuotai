@@ -205,6 +205,9 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
     if (isMuse) {
       try { direct = normalizeMuseBaseUrl(backend?.muse?.baseUrl ?? '') } catch { direct = '' }
     }
+    if (deps.localVideoOnly && payload.backendId && (!direct || isMuse && !backend?.muse?.capabilities.chat)) {
+      throw new QueueTaskError('任务所选文字后端不可用，请检查配置后重试', 'text_backend_unavailable', false)
+    }
     const selectedModel = request.model?.trim() || (isMuse ? backend?.muse?.chatModel?.trim() : backend?.text?.model?.trim()) || ''
     // 参考图 asset id → data URL（仅直连多模态后端真正发送；Muse 聊天无视觉能力，直接丢弃）。
     const imageDataUrls = (payload.referenceImages ?? [])

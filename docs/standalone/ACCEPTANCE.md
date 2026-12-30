@@ -23,3 +23,9 @@
 
 备份验收：`pnpm exec vitest run desktop/workspaceBackup.test.ts --maxWorkers 2` 验证 65 MiB 文件、SQLite WAL 快照、校验失败与切换中断回滚；`./desktop/smoke.ps1` 在 Windows Electron 中走私有路由与三次启动，以受控目录选择夹具验证导出、恢复、凭据排除和原工作区保留。设置页在 1280×774、440px 和减少动画模式下通过布局检查。凭据、缓存、浏览器草稿、OpenMontage 目录不进便携备份。
 项目中心验收：`pnpm exec vitest run src/host/storage/projectRepository.test.ts` 验证项目与草稿成员关系；`./desktop/smoke.ps1` 验证项目创建、加入当前草稿、重启后列表保留。项目表在启动时幂等创建，不改变既有 schema 版本 39。
+
+桌面生命周期验收：`./desktop/smoke.ps1` 在虚构文字任务写入局部结果后终止后台。新后台校验数据库并恢复连接；任务保留局部结果并暂停，手动继续后才发起第二次请求。关闭窗口隐藏，二次启动事件恢复窗口。托盘明确退出时有活动任务提示；物理休眠、会话注销和长期卡死的整机演练留在 P7.2。
+
+文字模型与凭据验收：桌面 smoke 检查保存的直连模型可枚举、即时流可取消、后台任务可按原后端继续。`sensitiveSettingsAudit.test.ts` 检查 9 类保护设置写入凭据库，SQLite 无对应记录。图片、TTS、第三方日志与完整导出审计仍待做；本机夹具不代替真实供应商账号。
+
+旧库预检验收：`desktop/legacyPreflight.test.ts` 验证可读取 WAL 中已提交的数据、统计缺失及大小不符的受管素材、跳过外部引用，并拒绝过新的库。源 SQLite 和 WAL 文件内容保持不变。Windows smoke 验证设置按钮、私有接口及 1280×774、440px 和减少动画模式。预检不执行导入。

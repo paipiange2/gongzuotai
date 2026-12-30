@@ -341,6 +341,9 @@ export function registerGenerationRoutes(deps: ApiDeps, register: RegisterRoute)
       if (body.baseUrl?.trim() && !body.backendId) return error('后台队列不保存临时 API 凭证，请先把文字后端保存到设置中心')
       const defaults = settings.getTextGenConfig()
       const backend = body.backendId ? settings.getBackend(body.backendId) : null
+      if (deps.localVideoOnly && body.backendId && !(backend?.kind === 'llm-text' && backend.text?.baseUrl || backend?.kind === 'muse2api' && backend.muse?.baseUrl)) {
+        return error('所选文字后端不可用，请在设置中重新选择', 409)
+      }
       if (backend?.kind === 'muse2api' && backend.muse?.capabilities?.chat === false) {
         return error('该 Muse 后端未启用文字（聊天）能力', 409)
       }

@@ -8,7 +8,10 @@ files:
   - main.mjs
   - package.json
   - LICENSE
+  - LICENSE.better-sqlite3.txt
   - THIRD_PARTY_NOTICES.md
+  - WINDOWS.md
+  - application-files.json
   - renderer/**/*
   - backend/**/*
   - engines/writing-styles/**/*

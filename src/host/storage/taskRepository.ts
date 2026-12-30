@@ -370,6 +370,23 @@ export class TaskRepository {
     return { requeued, failed }
   }
 
+  pauseInterrupted(): { paused: number; failed: number } {
+    return this.db.transaction(() => {
+      const paused = this.db.prepare(`UPDATE tasks SET status = 'paused', heartbeat_at = NULL,
+        error_code = 'interrupted', error_message = '上次执行已中断。请核对已有结果和服务端状态，再手动继续。'
+        WHERE status = 'running' AND queue_payload_json IS NOT NULL`).run().changes
+      return { paused, failed: this.interruptRunning() }
+    })()
+  }
+
+  unfinishedCounts(): { queued: number; running: number; paused: number } {
+    const counts = { queued: 0, running: 0, paused: 0 }
+    const rows = this.db.prepare(`SELECT status, COUNT(*) AS total FROM tasks
+      WHERE status IN ('queued', 'running', 'paused') GROUP BY status`).all() as Array<{ status: keyof typeof counts; total: number }>
+    for (const { status, total } of rows) counts[status] = total
+    return counts
+  }
+
   requeueRunning(id: string, message = '工作器停止，任务已回到队列'): boolean {
     const now = new Date().toISOString()
     return this.db.prepare(`

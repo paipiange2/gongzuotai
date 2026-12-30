@@ -202,12 +202,13 @@ export interface WorkbenchRuntime {
   llm?: LlmService
   paths?: StoragePaths
   desktop?: boolean
+  checkWorkspaceOnOpen?: boolean
   credentials?: Credentials
   restart?: () => void
 }
 
 export async function createWorkbench(runtime: WorkbenchRuntime, config: Config = {}) {
-  const storage = await PaipiangeDatabase.open({ dataRoot: config.dataRoot, paths: runtime.paths })
+  const storage = await PaipiangeDatabase.open({ dataRoot: config.dataRoot, paths: runtime.paths, checkOnOpen: runtime.checkWorkspaceOnOpen })
 
   const creations = new CreationRepository(storage.db)
   const projects = new ProjectRepository(storage.db)
@@ -917,6 +918,9 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
           let directModel = body.model?.trim() ?? ''
           if (body.backendId) {
             const backend = settings.listBackendsWithSecrets().find((b) => b.id === body.backendId)
+            if (runtime.desktop && !(backend?.kind === 'llm-text' && backend.text?.baseUrl)) {
+              throw new Error('所选直连文字后端不可用，请在设置中重新选择')
+            }
             if (backend?.kind === 'llm-text' && backend.text) {
               directBaseUrl = backend.text.baseUrl?.trim().replace(/\/+$/, '') || ''
               directApiKey = backend.text.apiKey ?? ''
@@ -1254,6 +1258,7 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
   storybooks.reconcile()
   comics.reconcile()
   gzh.reconcile()
+  const interrupted = runtime.desktop ? tasks.pauseInterrupted() : undefined
   generationQueue.start()
   if (!runtime.desktop) diehao.recover()
   storybooks.reconcile()
@@ -1261,9 +1266,10 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
   gzh.reconcile()
   gzh.startLocalScheduler()
 
-  return { openmontageRepo, storage, dispose() {
+  return { openmontageRepo, storage, interrupted, unfinishedCounts: () => tasks.unfinishedCounts(), dispose() {
     gzh.stopLocalScheduler()
-    generationQueue.stop()
+    if (runtime.desktop) tasks.pauseInterrupted()
+    generationQueue.stop(runtime.desktop)
     diehao.dispose()
     detachOpenMontageStageQueue?.()
     for (const dispose of disposers.reverse()) {

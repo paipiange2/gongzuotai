@@ -1,4 +1,4 @@
-import { app, dialog } from 'electron'
+import { app, dialog, utilityProcess } from 'electron'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,16 +8,20 @@ const data = app.getPath('userData')
 const report = join(data, `smoke-${mode}.json`)
 const backupLocation = join(data, '..', `${data.split(/[\\/]/).at(-1)}-备份`)
 mkdirSync(backupLocation, { recursive: true })
-dialog.showOpenDialog = async (_window, { title }) => ({ canceled: false, filePaths: [title.includes('恢复')
+dialog.showOpenDialog = async (_window, { title }) => ({ canceled: false, filePaths: [/恢复|旧版/.test(title)
   ? join(backupLocation, readdirSync(backupLocation).find((name) => name.endsWith('.paipiange-backup')))
   : backupLocation] })
 dialog.showMessageBox = async () => ({ response: 1 })
 const credential = 'synthetic-desktop-check'
 const options = { encoding: 'utf8' }
+let holdFixture = false, calls = 0, backend
+const fork = utilityProcess.fork.bind(utilityProcess)
+utilityProcess.fork = (...args) => (backend = fork(...args))
 const fixture = createServer((_request, response) => {
+  calls++
   response.writeHead(200, { 'Content-Type': 'text/event-stream' })
   response.write('data: {"choices":[{"delta":{"content":"测试流一"}}]}\n\n')
-  const finish = setTimeout(() => response.end('data: {"choices":[{"delta":{"content":"测试流二"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'), 1400)
+  const finish = holdFixture ? undefined : setTimeout(() => response.end('data: {"choices":[{"delta":{"content":"测试流二"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'), 1400)
   response.on('close', () => clearTimeout(finish))
 })
 await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve))
@@ -82,6 +86,9 @@ app.once('browser-window-created', (_event, win) => {
         const added=await post('backend',{name:'本机传输夹具',kind:'llm-text',text:{baseUrl:model,model:'synthetic',apiKey:credential}})
         const config=await added.json()
         check(added.status===201 && config.backend.text.apiKey==='', 'backend setup or redaction: '+added.status)
+        const providers = await call('textgen.providers')
+        const registry = await providers.json()
+        check(providers.ok && registry.providers.includes(config.backend.id) && registry.models[config.backend.id]?.includes('synthetic') && !JSON.stringify(registry).includes(credential), 'text model registry')
         const abort = new AbortController()
         const started = await post('textgen.generate', {topic:'虚构验收',studio:'article',provider:config.backend.id,model:'synthetic'}, abort.signal)
         const reader = started.body.getReader()
@@ -94,13 +101,56 @@ app.once('browser-window-created', (_event, win) => {
         const exported = await post('desktop.backup.export', {directory:'ignored'})
         const receipt = await exported.json()
         check(exported.ok && receipt.name.endsWith('.paipiange-backup') && receipt.files>=2, 'desktop export: ' + JSON.stringify(receipt))
+        const inspected = await post('desktop.backup.inspect', {directory:'ignored'})
+        const summary = await inspected.json()
+        check(inspected.ok && summary.schema>0 && summary.records.creations>=1 && summary.missing===0 && !JSON.stringify(summary).includes(credential), 'read-only legacy preflight')
         document.querySelector('button[aria-label="设置中心"]').click()
         await new Promise((resolve) => setTimeout(resolve, 200))
         const backupControls = [...document.querySelectorAll('.pa-desktop-backup-actions button')].map((b) => ({ label: b.textContent.trim(), height: b.getBoundingClientRect().height }))
-        check(backupControls.some((b) => b.label==='导出备份' && Math.round(b.height)>=44), 'backup controls not present or too small: '+JSON.stringify(backupControls))
-        return {ok:true, sqliteWrite:true, formData:true, range:true, streamingFixture:true, cancelled:true, controls:document.querySelectorAll('button').length}
+        check(['导出备份', '预检旧版数据'].every(label => backupControls.some(b => b.label===label && Math.round(b.height)>=44)), 'backup controls not present or too small: '+JSON.stringify(backupControls))
+        return {ok:true, sqliteWrite:true, formData:true, range:true, streamingFixture:true, cancelled:true, legacyPreflight:true, controls:document.querySelectorAll('button').length}
       })(${JSON.stringify(mode)},${JSON.stringify(model)},${JSON.stringify(credential)})`)
       if (mode === 'create') {
+        holdFixture = true
+        const before = calls
+        const id = await win.webContents.executeJavaScript(`(async () => {
+          const api = (route, options) => fetch('/api/paipiange.' + route, options).then(r => r.json())
+          const {backends} = await api('backends')
+          const {task} = await api('textgen.enqueue', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({topic:'虚构恢复验收',studio:'article',backendId:backends.find(b=>b.name==='本机传输夹具').id,model:'synthetic'})})
+          for (let i=0; i<50; i++) {
+            const data = await api('task?id='+task.id)
+            if (data.task.result.text === '测试流一') return task.id
+            await new Promise(r=>setTimeout(r,50))
+          }
+          throw new Error('Queued fixture did not persist partial text')
+        })()`)
+        if (calls !== before + 1 || !backend?.kill()) throw new Error('Could not terminate the active backend')
+        holdFixture = false
+        await win.webContents.executeJavaScript(`(async id => {
+          const call = (route, options) => fetch('/api/paipiange.' + route, options).then(r => r.json())
+          for (let i=0; i<100; i++) {
+            await new Promise(r=>setTimeout(r,80))
+            const health = await call('desktop.status')
+            if (health.state !== 'ready' || !health.interrupted?.paused) continue
+            const {task} = await call('task?id='+id)
+            if (task.status !== 'paused' || task.result.text !== '测试流一' || task.attempt !== 1) throw new Error('Interrupted task was not preserved')
+            await call('task.resume', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+            for (let j=0; j<80; j++) {
+              const {task: current} = await call('task?id='+id)
+              if (current.status === 'success' && current.result.text === '测试流一测试流二' && current.attempt === 2) return
+              await new Promise(r=>setTimeout(r,80))
+            }
+            throw new Error('Resumed fixture did not finish')
+          }
+          throw new Error('Backend did not recover')
+        })(${JSON.stringify(id)})`)
+        if (calls !== before + 2) throw new Error('Worker recovery replayed a request before resume')
+        result.backendRecovery = true
+        win.close()
+        if (win.isDestroyed() || win.isVisible()) throw new Error('Window was not hidden to tray')
+        app.emit('second-instance')
+        if (!win.isVisible()) throw new Error('Second instance handler did not show the window')
+        result.tray = true
         const layout = await win.webContents.executeJavaScript(`({ width: innerWidth, height: innerHeight, overflow: document.documentElement.scrollWidth > innerWidth })`)
         if (layout.width !== 1280 || layout.height !== 774 || layout.overflow) throw new Error(`1280×774 layout failed: ${JSON.stringify(layout)}`)
         await debuggerSession.sendCommand('Emulation.setDeviceMetricsOverride', { width: 440, height: 700, deviceScaleFactor: 1, mobile: false })
