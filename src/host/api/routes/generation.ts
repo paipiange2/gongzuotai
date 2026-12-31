@@ -1,6 +1,7 @@
 import type { ProviderId } from '../../imagegen/ImageGenService'
 import type { ImageGenRequest } from '../../imagegen/types'
 import type { TextGenRequest } from '../../textgen/textGenService'
+import { resolveSavedTextBackend } from '../../textgen/textBackend'
 import type { ImageQueuePayload, QueuedImageRequest, TextQueuePayload, VideoQueuePayload } from '../../queue/generationHandlers'
 import type { VideoEngine } from '../../videogen/videoGenService'
 import { isStorybookRequest, normalizeTaskOrigin } from '../../taskOrigin'
@@ -340,12 +341,27 @@ export function registerGenerationRoutes(deps: ApiDeps, register: RegisterRoute)
       if (isStorybookRequest(body)) return error('童话书生成必须使用专属接口', 409)
       if (body.baseUrl?.trim() && !body.backendId) return error('后台队列不保存临时 API 凭证，请先把文字后端保存到设置中心')
       const defaults = settings.getTextGenConfig()
-      const backend = body.backendId ? settings.getBackend(body.backendId) : null
-      if (deps.localVideoOnly && body.backendId && !(backend?.kind === 'llm-text' && backend.text?.baseUrl || backend?.kind === 'muse2api' && backend.muse?.baseUrl)) {
-        return error('所选文字后端不可用，请在设置中重新选择', 409)
-      }
-      if (backend?.kind === 'muse2api' && backend.muse?.capabilities?.chat === false) {
-        return error('该 Muse 后端未启用文字（聊天）能力', 409)
+      const backend = body.backendId ? settings.listBackendsWithSecrets().find((item) => item.id === body.backendId) ?? null : null
+      let resolvedProvider = body.provider?.trim() ?? ''
+      let resolvedModel = body.model?.trim() ?? ''
+      if (body.backendId) {
+        if (!backend) return error('所选文字后端不存在，请在设置中重新选择', 409)
+        const target = resolveSavedTextBackend(backend, { model: resolvedModel || undefined, desktop: deps.localVideoOnly })
+        if (target.mode === 'invalid') return error(target.message, 409)
+        if (target.mode === 'direct') {
+          resolvedModel = target.model
+          if (target.source === 'llm-text') resolvedProvider = resolvedProvider || backend.text?.provider?.trim() || ''
+        } else {
+          resolvedModel = resolvedModel || target.model
+          resolvedProvider = resolvedProvider || target.provider
+        }
+      } else if (deps.localVideoOnly && resolvedProvider) {
+        const byProvider = settings.listBackendsWithSecrets().find((item) => item.id === resolvedProvider)
+        if (byProvider) {
+          const target = resolveSavedTextBackend(byProvider, { model: resolvedModel || undefined, desktop: true })
+          if (target.mode === 'invalid') return error(target.message, 409)
+          if (target.mode === 'direct') resolvedModel = target.model
+        }
       }
       // 参考图（data URL）转成 asset 保存，避免把巨大的 base64 塞进 task input。
       const referenceImages: string[] = []
@@ -372,10 +388,8 @@ export function registerGenerationRoutes(deps: ApiDeps, register: RegisterRoute)
         requirement: body.requirement,
         platform: body.platform,
         images: referenceImages.length ? referenceImages.map((id) => id) : undefined,
-        provider: body.provider?.trim() || backend?.text?.provider?.trim() || defaults.provider,
-        model: body.model?.trim() || (backend?.kind === 'muse2api'
-          ? backend.muse?.chatModel?.trim() ?? ''
-          : backend?.text?.model?.trim() || defaults.model),
+        provider: resolvedProvider || defaults.provider,
+        model: resolvedModel || defaults.model,
       }
       const payload: TextQueuePayload = {
         request: textRequest,

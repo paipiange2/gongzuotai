@@ -20,6 +20,7 @@ import { registerApiRoutes } from './api/routes'
 import { generateText, generateTextDirect } from './textgen/textGenService'
 import type { TextGenRequest } from './textgen/textGenService'
 import { providerRouteOf, type LlmService } from './textgen/types'
+import { resolveSavedTextBackend } from './textgen/textBackend'
 import { createDesktopLlm } from './textgen/DesktopLlm'
 import { createSseResponse } from './textgen/sse'
 import { WechatPublishService } from './publish/WechatPublishService'
@@ -882,6 +883,21 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
       return Response.json({ providers, models })
     })
 
+    register('/api/paipiange.models.registry', ['GET'], async () => {
+      const { buildModelRegistry } = await import('./modelRegistry')
+      const registry = await buildModelRegistry({
+        backends: settings.listBackends(),
+        desktop: Boolean(runtime.desktop),
+        providers: llm && typeof llm.listProviders === 'function'
+          ? llm.listProviders().map((p) => providerRouteOf(p)).filter(Boolean)
+          : [],
+        listModels: llm && typeof llm.listModels === 'function'
+          ? async (provider) => (await llm.listModels!(provider)).map((m) => m.id)
+          : undefined,
+      })
+      return Response.json(registry)
+    })
+
     register('/api/paipiange.textgen.generate', ['POST'], async (request) => {
       return createSseResponse(request.signal, async (send, signal) => {
         let task: ReturnType<TaskRepository['start']> | null = null
@@ -918,35 +934,55 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
             },
           })
 
-          // Resolve the full backend config (with secrets) when the client
-          // references a saved text backend by id. This keeps apiKey host-side.
+          // Resolve the saved backend referenced by backendId, or by provider in
+          // standalone mode, so immediate calls match the queue path exactly.
+          const defaults = settings.getTextGenConfig()
           let directBaseUrl = body.baseUrl?.trim().replace(/\/+$/, '') || ''
           let directApiKey = body.apiKey?.trim() ?? ''
           let directModel = body.model?.trim() ?? ''
-          if (body.backendId) {
-            const backend = settings.listBackendsWithSecrets().find((b) => b.id === body.backendId)
-            if (runtime.desktop && !(backend?.kind === 'llm-text' && backend.text?.baseUrl)) {
-              throw new Error('所选直连文字后端不可用，请在设置中重新选择')
-            }
-            if (backend?.kind === 'llm-text' && backend.text) {
-              directBaseUrl = backend.text.baseUrl?.trim().replace(/\/+$/, '') || ''
-              directApiKey = backend.text.apiKey ?? ''
-              // Prefer the client-chosen model; fall back to the backend default.
-              if (!directModel) directModel = backend.text.model
+          let directSupportsImages = true
+          let harnessProvider = ''
+          let harnessModel = ''
+          let resolvedBackendId = body.backendId?.trim() ?? ''
+          const explicitBackendId = body.backendId?.trim() || (runtime.desktop ? body.provider?.trim() || '' : '')
+          if (explicitBackendId) {
+            const backend = settings.listBackendsWithSecrets().find((b) => b.id === explicitBackendId)
+            if (backend) {
+              resolvedBackendId = backend.id
+              const target = resolveSavedTextBackend(backend, { model: directModel, desktop: runtime.desktop })
+              if (target.mode === 'invalid') {
+                if (runtime.desktop || body.backendId?.trim()) throw new Error(target.message)
+              } else if (target.mode === 'direct') {
+                directBaseUrl = target.baseUrl
+                directApiKey = target.apiKey
+                directModel = target.model
+                directSupportsImages = target.supportsImages
+              } else {
+                harnessProvider = target.provider
+                harnessModel = target.model || directModel
+              }
+            } else if (runtime.desktop) {
+              throw new Error('所选文字后端不存在，请在设置中重新选择')
             }
           }
 
-          // Direct mode: a third-party OpenAI-compatible endpoint was supplied
-          // (via a custom text backend). Bypass the Harness `llm` service.
+          // Direct mode: an OpenAI-compatible endpoint was supplied by the saved
+          // backend or by legacy temporary form credentials.
           if (directBaseUrl) {
             if (!directModel) {
               send('error', { message: '直连文字后端缺少模型名' })
               send('done', '')
               return
             }
+            const resolvedRequest: TextGenRequest = {
+              ...body,
+              provider: body.provider?.trim() || resolvedBackendId,
+              model: directModel,
+              images: directSupportsImages && Array.isArray(body.images) && body.images.length ? body.images : undefined,
+            }
             const result = await generateTextDirect(
               { baseUrl: directBaseUrl, apiKey: directApiKey, model: directModel },
-              body,
+              resolvedRequest,
               {
                 signal,
                 onDelta: (delta) => send('delta', delta),
@@ -956,6 +992,8 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
               text: result.text,
               usage: result.usage,
               finishReason: result.finishReason,
+              backendId: resolvedBackendId || null,
+              model: directModel,
               elapsedMs: task.startedAt ? Date.now() - new Date(task.startedAt).getTime() : 0,
             }, directModel)
             send('usage', result.usage)
@@ -970,14 +1008,12 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
             return
           }
           // Fall back to the saved text-gen config when the client omits them.
-          const defaults = settings.getTextGenConfig()
-          let provider = body.provider?.trim() || ''
-          let model = directModel
+          let provider = harnessProvider || body.provider?.trim() || defaults.provider
+          let model = harnessModel || directModel || defaults.model
           // If no explicit provider, prefer a saved one that still exists; if the
           // saved default is stale (e.g. `deepseek-official` with no such route),
           // fall back to the first registered route so generation can still run.
-          if (!provider) provider = defaults.provider
-          if (!runtime.desktop && typeof llm.listProviders === 'function') {
+          if (!runtime.desktop && typeof llm.listProviders === 'function' && !harnessProvider) {
             const available = llm.listProviders().map((p) => providerRouteOf(p)).filter(Boolean)
             if (!available.includes(provider)) {
               provider = available[0] ?? provider
@@ -1003,6 +1039,8 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
             text: result.text,
             usage: result.usage,
             finishReason: result.finishReason,
+            backendId: resolvedBackendId || null,
+            model,
             elapsedMs: task.startedAt ? Date.now() - new Date(task.startedAt).getTime() : 0,
           }, model)
           send('usage', result.usage)

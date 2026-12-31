@@ -24,3 +24,5 @@
 P3.2b 脱敏断点：统一 `src/host/storage/secretScrub.ts` 已覆盖任务/发布持久化、备份导出与恢复、旧库导入、文字/ComfyUI/Muse 上游错误摘要；备份与旧库迁移仅保留白名单可移植设置及 `textgen` provider/model，应用日志保持脱敏且无凭据落盘。待下次 `pnpm package:win` 重打包将该改动纳入安装包；签名、干净机、外部授权服务和 GPLv3 法务/源码提供仍为外部缺口。
 
 P0.3b 许可对账断点：`scripts/check-resource-licenses.mjs` 生成并校验 `docs/standalone/resource-licenses.json` 与 `RESOURCE_LICENSES.md`，逐文件覆盖 177 个内置资源与 5 个运行时组件，并接入 `prepack`/`release`/`package:win` 常规门禁。常规检查通过；`pnpm licenses:resources:strict` 仍因 63 个项目素材/数据集待确认与 FFmpeg、Remotion 2 项待法务复核而失败，故 P0.3b 保持未勾选。下一步需要项目方确认图片生成条款/原创性与数据集来源，法务确认 FFmpeg GPLv3 源码提供和 Remotion 许可后，将对应规则状态改为 `cleared` 并重跑 `--write` 与 `--strict`。
+
+P3.1 模型注册与一致性断点：新增模型能力注册表与 `/api/paipiange.models.registry`，即时/入队/队列文字后端统一解析，新增结构化模型错误并按 `Retry-After` 重试，设置页后端列表显示能力标签与待配置原因；30 项定向单测、244 项相关回归、类型检查、插件与桌面构建及 Electron smoke 均通过。下一步处理 P4.1 功能矩阵逐项离线验收与 P5.1 ComfyUI/本地渲染剩余路径；P4.2 真实授权外部账号实测、P0.3b 法务/权属、P7 签名与干净机仍为外部缺口。重打包安装包时需纳入本轮改动并更新 SBOM 与 `.sha256`。

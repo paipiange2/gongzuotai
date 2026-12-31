@@ -5,6 +5,8 @@ import type { AssetRepository } from '../storage/assetRepository'
 import type { SettingsRepository } from '../storage/SettingsRepository'
 import type { TaskRecord } from '../storage/taskRepository'
 import { generateText, generateTextDirect, type TextGenRequest } from '../textgen/textGenService'
+import { ModelCallError } from '../textgen/modelErrors'
+import { resolveSavedTextBackend } from '../textgen/textBackend'
 import { providerRouteOf, type LlmService } from '../textgen/types'
 import { generateVideo, type VideoEngine, type VideoGenRequest } from '../videogen/videoGenService'
 import { QueueTaskError, type GenerationQueue } from './GenerationQueue'
@@ -14,7 +16,6 @@ import { storybookQueueError, type StorybookService } from '../storybook/Storybo
 import type { ComicGenService } from '../comicgen/ComicGenService'
 import type { GzhPipelineService } from '../gzh/GzhPipelineService'
 import type { MuseTaskService } from '../muse/MuseTaskService'
-import { normalizeMuseBaseUrl } from '../muse/types'
 import { aspectRatioFromRequest } from '../muse/MuseImageProvider'
 
 export interface QueuedImageRequest extends Omit<ImageGenRequest, 'image' | 'images'> {
@@ -198,38 +199,52 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
     }
 
     const backend = payload.backendId
-      ? deps.settings.listBackendsWithSecrets().find((item) => item.id === payload.backendId && (item.kind === 'llm-text' || item.kind === 'muse2api'))
+      ? deps.settings.listBackendsWithSecrets().find((item) => item.id === payload.backendId)
       : undefined
-    const isMuse = backend?.kind === 'muse2api'
-    let direct = backend?.text?.baseUrl?.trim() ?? ''
-    if (isMuse) {
-      try { direct = normalizeMuseBaseUrl(backend?.muse?.baseUrl ?? '') } catch { direct = '' }
+    const requestedModel = request.model?.trim() ?? ''
+    let target = payload.backendId
+      ? resolveSavedTextBackend(backend, { model: requestedModel, desktop: deps.localVideoOnly })
+      : null
+    if (!payload.backendId && deps.localVideoOnly && request.provider?.trim()) {
+      const byProvider = deps.settings.listBackendsWithSecrets().find((item) => item.id === request.provider!.trim())
+      if (byProvider) target = resolveSavedTextBackend(byProvider, { model: requestedModel, desktop: true })
     }
-    if (deps.localVideoOnly && payload.backendId && (!direct || isMuse && !backend?.muse?.capabilities.chat)) {
-      throw new QueueTaskError('任务所选文字后端不可用，请检查配置后重试', 'text_backend_unavailable', false)
+    if (deps.localVideoOnly && (payload.backendId || target)) {
+      if (!target || target.mode === 'invalid') {
+        const message = target?.mode === 'invalid' ? target.message : '任务所选文字后端不可用，请检查配置后重试'
+        const code = target?.mode === 'invalid' ? target.code : 'text_backend_unavailable'
+        throw new QueueTaskError(message, code, false)
+      }
     }
-    const selectedModel = request.model?.trim() || (isMuse ? backend?.muse?.chatModel?.trim() : backend?.text?.model?.trim()) || ''
+    if (target?.mode === 'invalid') throw new QueueTaskError(target.message, target.code, false)
     // 参考图 asset id → data URL（仅直连多模态后端真正发送；Muse 聊天无视觉能力，直接丢弃）。
     const imageDataUrls = (payload.referenceImages ?? [])
       .map((id) => assetToDataUrl(deps.assets, id))
       .filter((value): value is string => Boolean(value))
-    if (isMuse) request.images = undefined
-    if (imageDataUrls.length && !isMuse) request.images = imageDataUrls
-    if (direct) {
-      if (!selectedModel) throw new Error('直连文字后端缺少模型名')
-      const result = await generateTextDirect(
-        { baseUrl: direct, apiKey: (isMuse ? backend?.muse?.apiKey : backend?.text?.apiKey) ?? '', model: selectedModel },
-        { ...request, model: selectedModel },
-        { signal: context.signal, onDelta },
-      )
-      return { ...result, elapsedMs: Date.now() - startedAt }
+    if (target?.mode === 'direct') {
+      if (target.supportsImages) {
+        if (imageDataUrls.length) request.images = imageDataUrls
+      } else {
+        request.images = undefined
+      }
+      try {
+        const result = await generateTextDirect(
+          { baseUrl: target.baseUrl, apiKey: target.apiKey, model: target.model },
+          { ...request, model: target.model },
+          { signal: context.signal, onDelta },
+        )
+        return { ...result, elapsedMs: Date.now() - startedAt }
+      } catch (error) {
+        throw toQueueError(error)
+      }
     }
+    if (imageDataUrls.length) request.images = imageDataUrls
 
     if (!deps.llm?.prepareCall) throw new Error('Harness 文本模型服务未就绪，请先在 Harness 中配置模型')
     const defaults = deps.settings.getTextGenConfig()
-    let provider = request.provider?.trim() || backend?.text?.provider?.trim() || defaults.provider
-    let model = selectedModel || defaults.model
-    if (!deps.localVideoOnly && typeof deps.llm.listProviders === 'function') {
+    let provider = target?.mode === 'harness' ? target.provider : request.provider?.trim() || defaults.provider
+    let model = target?.mode === 'harness' ? requestedModel || target.model : requestedModel || defaults.model
+    if (!deps.localVideoOnly && typeof deps.llm.listProviders === 'function' && target?.mode !== 'harness') {
       const available = deps.llm.listProviders().map((item) => providerRouteOf(item)).filter(Boolean)
       if (!available.includes(provider)) {
         provider = available[0] ?? provider
@@ -237,8 +252,12 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
       }
     }
     if (!provider) throw new Error('Harness 尚未配置任何可用的文本模型 Provider')
-    const result = await generateText(deps.llm, { ...request, provider, model }, { signal: context.signal, onDelta })
-    return { ...result, elapsedMs: Date.now() - startedAt }
+    try {
+      const result = await generateText(deps.llm, { ...request, provider, model }, { signal: context.signal, onDelta })
+      return { ...result, elapsedMs: Date.now() - startedAt }
+    } catch (error) {
+      throw toQueueError(error)
+    }
   })
 
   queue.register('video', async (task, context) => {
@@ -358,6 +377,13 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
   })
 
   return queue
+}
+
+function toQueueError(error: unknown): unknown {
+  if (error instanceof ModelCallError) {
+    return new QueueTaskError(error.message, error.code, error.retryable, {}, error.retryAfterMs)
+  }
+  return error
 }
 
 function assetToDataUrl(assets: AssetRepository, id: string, privateBookId?: string): string | null {

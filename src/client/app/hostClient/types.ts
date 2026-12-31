@@ -86,6 +86,40 @@ export interface Backend {
   updatedAt: string
 }
 
+export interface ModelRegistryCapabilities {
+  textChat: boolean
+  textStreaming: boolean
+  textVision: boolean
+  imageGeneration: boolean
+  imageReference: boolean
+  videoGeneration: boolean
+  tts: boolean
+  remote: boolean
+  local: boolean
+}
+
+export interface ModelRegistryEntry {
+  id: string
+  backendId?: string
+  name: string
+  kind: BackendKind | 'harness'
+  source: 'direct' | 'local' | 'remote' | 'harness'
+  configured: boolean
+  defaultModel: string
+  models: string[]
+  capabilities: ModelRegistryCapabilities
+  referenceCapability?: { supported: boolean; reason: string }
+  missing: string[]
+  notes: string[]
+}
+
+export interface ModelRegistrySnapshot {
+  version: 1
+  providers: string[]
+  models: Record<string, string[]>
+  entries: ModelRegistryEntry[]
+}
+
 export interface GeneratedImageResult {
   id: string
   mimeType: string

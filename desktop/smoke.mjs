@@ -94,6 +94,10 @@ app.once('browser-window-created', (_event, win) => {
         const providers = await call('textgen.providers')
         const registry = await providers.json()
         check(providers.ok && registry.providers.includes(config.backend.id) && registry.models[config.backend.id]?.includes('synthetic') && !JSON.stringify(registry).includes(credential), 'text model registry')
+        const modelRegistryReply = await call('models.registry')
+        const modelRegistry = await modelRegistryReply.json()
+        const fixtureEntry = modelRegistry.entries?.find((item) => item.backendId === config.backend.id)
+        check(modelRegistryReply.ok && fixtureEntry?.configured && fixtureEntry.capabilities.textChat && fixtureEntry.capabilities.textVision && fixtureEntry.capabilities.local && !JSON.stringify(modelRegistry).includes(credential), 'model capability registry')
         const abort = new AbortController()
         const started = await post('textgen.generate', {topic:'虚构验收',studio:'article',provider:config.backend.id,model:'synthetic'}, abort.signal)
         const reader = started.body.getReader()
@@ -103,6 +107,13 @@ app.once('browser-window-created', (_event, win) => {
         let cancelled = false
         try { await reader.read() } catch { cancelled=true }
         check(cancelled, 'renderer cancellation')
+        const backendAbort = new AbortController()
+        const backendStarted = await post('textgen.generate', {topic:'虚构验收',studio:'article',backendId:config.backend.id}, backendAbort.signal)
+        const backendReader = backendStarted.body.getReader()
+        const backendFirst = await backendReader.read()
+        check(new TextDecoder().decode(backendFirst.value).includes('测试流一'), 'immediate backendId stream')
+        backendAbort.abort()
+        try { await backendReader.read() } catch { /* expected */ }
         const exported = await post('desktop.backup.export', {directory:'ignored'})
         const receipt = await exported.json()
         check(exported.ok && receipt.name.endsWith('.paipiange-backup') && receipt.files>=2, 'desktop export: ' + JSON.stringify(receipt))

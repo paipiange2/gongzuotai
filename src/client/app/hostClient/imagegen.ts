@@ -4,7 +4,7 @@
  */
 
 import { apiFetch } from './client'
-import type { Backend, BackendKind, BackendTestResult, FetchModelsResult, GeneratedImageResult, GenerationOrigin, ImageGenSummary, MuseBackendConfig, TaskRecord, TtsBackendConfig } from './types'
+import type { Backend, BackendKind, BackendTestResult, FetchModelsResult, GeneratedImageResult, GenerationOrigin, ImageGenSummary, ModelRegistrySnapshot, MuseBackendConfig, TaskRecord, TtsBackendConfig } from './types'
 
 // ---- Image-gen config ----
 
@@ -176,6 +176,10 @@ export async function updateImageBatchProgress(input: {
 export async function listBackends(): Promise<Backend[]> {
   const data = await apiFetch<{ backends: Backend[] }>('.backends')
   return data.backends
+}
+
+export async function getModelRegistry(): Promise<ModelRegistrySnapshot> {
+  return apiFetch<ModelRegistrySnapshot>('.models.registry')
 }
 
 export async function createBackend(input: {
