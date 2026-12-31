@@ -1,0 +1,2875 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/check-resource-licenses.mjs --write",
+  "scope": {
+    "directories": [
+      "src/host/assets",
+      "src/host/videoEngine",
+      "engines/writing-styles",
+      "engines/gzh-pipeline",
+      "engines/storydiffusion",
+      "src/client/app/promptLibrary/datasets",
+      "src/client/app/museStudio/promptCatalog/datasets",
+      "src/client/app/toolWelfare/datasets"
+    ],
+    "note": "覆盖随源码/插件/独立版分发的内置图片、数据集、模板、字体与引擎文件；npm 依赖、Electron 与原生二进制由 SBOM.json 与 THIRD_PARTY_NOTICES.md 登记。"
+  },
+  "reviewStatusMeaning": {
+    "cleared": "许可与再分发依据、必需许可文本/证据已登记",
+    "pending-owner-confirmation": "项目方需确认素材权属、生成服务条款或逐条来源",
+    "pending-legal-review": "需法务/合规复核或补齐义务履行方式"
+  },
+  "summary": {
+    "files": 177,
+    "bytes": 65629377,
+    "groups": 15,
+    "statusCounts": {
+      "cleared": 117,
+      "pending-legal-review": 2,
+      "pending-owner-confirmation": 63
+    }
+  },
+  "groups": [
+    {
+      "id": "assets.carousel",
+      "fileCount": 5,
+      "bytes": 8448159,
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add 23c932b"
+      ],
+      "action": "确认生成服务条款允许随 MIT 软件再分发，并在交付说明登记",
+      "files": [
+        "src/host/assets/carousel/01_hello_kitty.png",
+        "src/host/assets/carousel/02_restaurant.png",
+        "src/host/assets/carousel/03_fitness.png",
+        "src/host/assets/carousel/04_taupe_outfit.png",
+        "src/host/assets/carousel/05_cat_ears.png"
+      ]
+    },
+    {
+      "id": "assets.comic-styles",
+      "fileCount": 12,
+      "bytes": 6373902,
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ],
+      "action": "由项目方确认图片为原创或 AI 生成及对应商用/再分发依据",
+      "files": [
+        "src/host/assets/comic-styles/american-retro.png",
+        "src/host/assets/comic-styles/bean-person.png",
+        "src/host/assets/comic-styles/bw-manga.png",
+        "src/host/assets/comic-styles/colored-pencil-diary.png",
+        "src/host/assets/comic-styles/guofeng-handdrawn.png",
+        "src/host/assets/comic-styles/healing-picturebook.png",
+        "src/host/assets/comic-styles/japanese-manga.png",
+        "src/host/assets/comic-styles/kids-crayon.png",
+        "src/host/assets/comic-styles/science-handdrawn.png",
+        "src/host/assets/comic-styles/stick-figure.png",
+        "src/host/assets/comic-styles/warm-pink-couple.png",
+        "src/host/assets/comic-styles/watercolor-comic.png"
+      ]
+    },
+    {
+      "id": "assets.couple-comic",
+      "fileCount": 3,
+      "bytes": 8139085,
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add c4eb08c"
+      ],
+      "action": "确认生成服务条款允许随 MIT 软件再分发，并在交付说明登记",
+      "files": [
+        "src/host/assets/couple-comic/female_reference.png",
+        "src/host/assets/couple-comic/male_reference.png",
+        "src/host/assets/couple-comic/two_panel_style_reference.png"
+      ]
+    },
+    {
+      "id": "assets.ecom-tools",
+      "fileCount": 18,
+      "bytes": 626850,
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ],
+      "action": "由项目方确认图片为原创或 AI 生成及对应商用/再分发依据",
+      "files": [
+        "src/host/assets/ecom-tools/before_after.webp",
+        "src/host/assets/ecom-tools/color_variants.webp",
+        "src/host/assets/ecom-tools/detail_slice.webp",
+        "src/host/assets/ecom-tools/festival_theme.webp",
+        "src/host/assets/ecom-tools/flat_to_scene.webp",
+        "src/host/assets/ecom-tools/handheld_pov.webp",
+        "src/host/assets/ecom-tools/model_shot.webp",
+        "src/host/assets/ecom-tools/multi_angle.webp",
+        "src/host/assets/ecom-tools/packaging_box.webp",
+        "src/host/assets/ecom-tools/product_suite.webp",
+        "src/host/assets/ecom-tools/promo_poster.webp",
+        "src/host/assets/ecom-tools/scene_photo.webp",
+        "src/host/assets/ecom-tools/selling_point.webp",
+        "src/host/assets/ecom-tools/size_compare.webp",
+        "src/host/assets/ecom-tools/texture_macro.webp",
+        "src/host/assets/ecom-tools/video_cover.webp",
+        "src/host/assets/ecom-tools/virtual_tryon.webp",
+        "src/host/assets/ecom-tools/white_bg.webp"
+      ]
+    },
+    {
+      "id": "assets.storybook-themes",
+      "fileCount": 6,
+      "bytes": 865071,
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ],
+      "action": "由项目方确认图片为原创或 AI 生成及对应商用/再分发依据",
+      "files": [
+        "src/host/assets/storybook-themes/dinosaur-world.png",
+        "src/host/assets/storybook-themes/kindergarten-diary.png",
+        "src/host/assets/storybook-themes/magical-forest.png",
+        "src/host/assets/storybook-themes/ocean-adventure.png",
+        "src/host/assets/storybook-themes/princess-castle.png",
+        "src/host/assets/storybook-themes/star-adventure.png"
+      ]
+    },
+    {
+      "id": "assets.template-covers",
+      "fileCount": 9,
+      "bytes": 16025835,
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ],
+      "action": "由项目方确认图片为原创或 AI 生成及对应商用/再分发依据",
+      "files": [
+        "src/host/assets/template-covers/danglian.png",
+        "src/host/assets/template-covers/longform_writing.png",
+        "src/host/assets/template-covers/product_launch.png",
+        "src/host/assets/template-covers/video_script.png",
+        "src/host/assets/template-covers/wechat_comment.png",
+        "src/host/assets/template-covers/wechat_deep_read.png",
+        "src/host/assets/template-covers/xhs_grass.jpg",
+        "src/host/assets/template-covers/xhs_tips.png",
+        "src/host/assets/template-covers/zhihu_answer.png"
+      ]
+    },
+    {
+      "id": "assets.styles",
+      "fileCount": 1,
+      "bytes": 144981,
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "集成双引擎视频能力时引入的 99 条风格规则，无单独来源/许可文件",
+      "evidence": [
+        "git add 006ef96"
+      ],
+      "action": "登记该数据集为项目原创或确认上游来源与许可",
+      "files": [
+        "src/host/assets/styles.json"
+      ]
+    },
+    {
+      "id": "videoEngine.fonts",
+      "fileCount": 4,
+      "bytes": 9017848,
+      "license": "SIL Open Font License 1.1 (OFL-1.1)",
+      "reviewStatus": "cleared",
+      "provenance": "Noto Sans SC 与 Source Han Serif SC 字体文件，随目录保留 OFL.txt 与 LICENSES.md",
+      "evidence": [
+        "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+        "src/host/videoEngine/packages/shared/fonts/LICENSES.md"
+      ],
+      "action": "保留 OFL 文本与署名；不单独售卖字体",
+      "files": [
+        "src/host/videoEngine/packages/shared/fonts/LICENSES.md",
+        "src/host/videoEngine/packages/shared/fonts/NotoSansSC-VF.woff2",
+        "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+        "src/host/videoEngine/packages/shared/fonts/SourceHanSerifSC-Heavy.woff2"
+      ]
+    },
+    {
+      "id": "videoEngine",
+      "fileCount": 87,
+      "bytes": 8049386,
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ],
+      "action": "再分发时保留 LICENSE、NOTICE 与 VENDOR.md 署名",
+      "files": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md",
+        "src/host/videoEngine/packages/dsh-preset-video/cordis.patch.yml",
+        "src/host/videoEngine/packages/dsh-preset-video/index.js",
+        "src/host/videoEngine/packages/dsh-preset-video/package.json",
+        "src/host/videoEngine/packages/dsh-tool-avatar/avatar-engine.js",
+        "src/host/videoEngine/packages/dsh-tool-avatar/index.js",
+        "src/host/videoEngine/packages/dsh-tool-avatar/package.json",
+        "src/host/videoEngine/packages/dsh-tool-local-tts/index.js",
+        "src/host/videoEngine/packages/dsh-tool-local-tts/package.json",
+        "src/host/videoEngine/packages/dsh-tool-local-tts/tts-config.js",
+        "src/host/videoEngine/packages/dsh-tool-local-tts/tts-installer.js",
+        "src/host/videoEngine/packages/dsh-tool-local-tts/tts-server-manager.js",
+        "src/host/videoEngine/packages/dsh-tool-local-tts/voice-manager.js",
+        "src/host/videoEngine/packages/dsh-tool-media/ai-coder.js",
+        "src/host/videoEngine/packages/dsh-tool-media/ai-director.js",
+        "src/host/videoEngine/packages/dsh-tool-media/asset-manager.js",
+        "src/host/videoEngine/packages/dsh-tool-media/audio-coder.js",
+        "src/host/videoEngine/packages/dsh-tool-media/audio-dsp.js",
+        "src/host/videoEngine/packages/dsh-tool-media/audio-synth.js",
+        "src/host/videoEngine/packages/dsh-tool-media/beat-analyzer.js",
+        "src/host/videoEngine/packages/dsh-tool-media/cloud-media.js",
+        "src/host/videoEngine/packages/dsh-tool-media/genre-router.js",
+        "src/host/videoEngine/packages/dsh-tool-media/html-generator.js",
+        "src/host/videoEngine/packages/dsh-tool-media/index.js",
+        "src/host/videoEngine/packages/dsh-tool-media/llm-client.js",
+        "src/host/videoEngine/packages/dsh-tool-media/media-editor.js",
+        "src/host/videoEngine/packages/dsh-tool-media/narrative-diorama.js",
+        "src/host/videoEngine/packages/dsh-tool-media/package.json",
+        "src/host/videoEngine/packages/dsh-tool-media/pipeline-orchestrator.js",
+        "src/host/videoEngine/packages/dsh-tool-media/plan-schema.js",
+        "src/host/videoEngine/packages/dsh-tool-media/publish-pack.js",
+        "src/host/videoEngine/packages/dsh-tool-media/reference-analyzer.js",
+        "src/host/videoEngine/packages/dsh-tool-media/remotion-generator.js",
+        "src/host/videoEngine/packages/dsh-tool-media/shotcraft-lib.js",
+        "src/host/videoEngine/packages/dsh-tool-media/task-manager.js",
+        "src/host/videoEngine/packages/dsh-tool-media/template-plaza.js",
+        "src/host/videoEngine/packages/dsh-tool-media/vendor-clip.js",
+        "src/host/videoEngine/packages/dsh-tool-media/vision-grounding.js",
+        "src/host/videoEngine/packages/dsh-tool-media/voice-master.js",
+        "src/host/videoEngine/packages/dsh-tool-video-suite/frame-renderer.js",
+        "src/host/videoEngine/packages/dsh-tool-video-suite/index.js",
+        "src/host/videoEngine/packages/dsh-tool-video-suite/package.json",
+        "src/host/videoEngine/packages/dsh-tool-video-suite/qa-checker.js",
+        "src/host/videoEngine/packages/dsh-tool-video-suite/segment-cache.js",
+        "src/host/videoEngine/packages/dsh-video-app/cordis.patch.yml",
+        "src/host/videoEngine/packages/dsh-video-app/package.json",
+        "src/host/videoEngine/packages/dsh-web-video-workbench/cordis.patch.yml",
+        "src/host/videoEngine/packages/dsh-web-video-workbench/package.json",
+        "src/host/videoEngine/packages/shared/compliance.js",
+        "src/host/videoEngine/packages/shared/duration-policy.js",
+        "src/host/videoEngine/packages/shared/hardware-guard.js",
+        "src/host/videoEngine/packages/shared/index.js",
+        "src/host/videoEngine/packages/shared/meta-guard.js",
+        "src/host/videoEngine/packages/shared/package.json",
+        "src/host/videoEngine/packages/shared/subtitle-engine.js",
+        "src/host/videoEngine/scripts/dsh-runner.mjs",
+        "src/host/videoEngine/scripts/install-profile.mjs",
+        "src/host/videoEngine/scripts/install-tts-engine.mjs",
+        "src/host/videoEngine/scripts/install-tts-engine.ps1",
+        "src/host/videoEngine/scripts/pack-bundle.mjs",
+        "src/host/videoEngine/scripts/self-test.mjs",
+        "src/host/videoEngine/scripts/tts-bridge.py",
+        "src/host/videoEngine/scripts/tts-server.py",
+        "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/MOTION.md",
+        "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/cover.png",
+        "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/script.json",
+        "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/template.json",
+        "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/MOTION.md",
+        "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/cover.png",
+        "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/script.json",
+        "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/template.json",
+        "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/MOTION.md",
+        "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/cover.png",
+        "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/script.json",
+        "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/template.json",
+        "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/MOTION.md",
+        "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/cover.png",
+        "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/script.json",
+        "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/template.json",
+        "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/MOTION.md",
+        "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/cover.png",
+        "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/script.json",
+        "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/template.json",
+        "src/host/videoEngine/voice-packs/README.md",
+        "src/host/videoEngine/voice-packs/catalog.example.json"
+      ]
+    },
+    {
+      "id": "engines.writingStyles",
+      "fileCount": 4,
+      "bytes": 6997,
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 khazix-writer 抽象写作方法与质检规则；已排除上游样文与个人内容",
+      "evidence": [
+        "engines/writing-styles/khazix/LICENSE",
+        "engines/writing-styles/khazix/NOTICE",
+        "engines/writing-styles/khazix/upstream.json"
+      ],
+      "action": "随包保留 LICENSE 与 NOTICE",
+      "files": [
+        "engines/writing-styles/khazix/LICENSE",
+        "engines/writing-styles/khazix/NOTICE",
+        "engines/writing-styles/khazix/curated-rules.json",
+        "engines/writing-styles/khazix/upstream.json"
+      ]
+    },
+    {
+      "id": "engines.gzhPipeline",
+      "fileCount": 15,
+      "bytes": 238547,
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ],
+      "action": "再分发时保留 LICENSE 与上游声明；当前不打进 npm tarball",
+      "files": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/SKILL.md",
+        "engines/gzh-pipeline/aihot/LICENSE",
+        "engines/gzh-pipeline/aihot/SKILL.md",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/references/multiplatform_rewrite.md",
+        "engines/gzh-pipeline/references/olive_journal_template.py",
+        "engines/gzh-pipeline/references/topic_selection.md",
+        "engines/gzh-pipeline/references/traffic_monetization.md",
+        "engines/gzh-pipeline/references/viral_playbook.md",
+        "engines/gzh-pipeline/references/visual_system.md",
+        "engines/gzh-pipeline/references/workflow-guide.md",
+        "engines/gzh-pipeline/references/writing_playbook.md",
+        "engines/gzh-pipeline/scripts/validate_article.py",
+        "engines/gzh-pipeline/upstream.json"
+      ]
+    },
+    {
+      "id": "engines.storydiffusion",
+      "fileCount": 4,
+      "bytes": 20281,
+      "license": "Repository MIT (adapter) + Apache-2.0 upstream NOTICE",
+      "reviewStatus": "cleared",
+      "provenance": "项目自研可选 Python Worker 适配器；不包含上游 StoryDiffusion 代码、模型权重或 PyTorch 运行时",
+      "evidence": [
+        "engines/storydiffusion/NOTICE",
+        "engines/storydiffusion/README.md"
+      ],
+      "action": "保留上游 NOTICE；用户自行部署上游时另行核验模型许可",
+      "files": [
+        "engines/storydiffusion/NOTICE",
+        "engines/storydiffusion/README.md",
+        "engines/storydiffusion/requirements.txt",
+        "engines/storydiffusion/worker.py"
+      ]
+    },
+    {
+      "id": "datasets.promptLibrary",
+      "fileCount": 3,
+      "bytes": 4769458,
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/promptLibrary/datasets/manifest.json"
+      ],
+      "action": "确认 ai_prompt_ppg 数据集权属与逐条来源，补充来源声明",
+      "files": [
+        "src/client/app/promptLibrary/datasets/gpt-image-2.data.ts",
+        "src/client/app/promptLibrary/datasets/manifest.json",
+        "src/client/app/promptLibrary/datasets/prompts.data.ts"
+      ]
+    },
+    {
+      "id": "datasets.musePrompts",
+      "fileCount": 2,
+      "bytes": 690056,
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/museStudio/promptCatalog/datasets/manifest.json"
+      ],
+      "action": "确认 ai_prompt_ppg 数据集权属与逐条来源，补充来源声明",
+      "files": [
+        "src/client/app/museStudio/promptCatalog/datasets/manifest.json",
+        "src/client/app/museStudio/promptCatalog/datasets/muse-prompts.data.ts"
+      ]
+    },
+    {
+      "id": "datasets.toolWelfare",
+      "fileCount": 4,
+      "bytes": 2212921,
+      "license": "Repository MIT (root LICENSE); 第三方描述来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "公开工具/网站信息整理数据集（manifest.json 指向本地源 ai_prompt_ppg），逐条许可与文本来源未记录",
+      "evidence": [
+        "src/client/app/toolWelfare/datasets/manifest.json"
+      ],
+      "action": "确认整理文本与元数据的可再分发依据，保留必要署名",
+      "files": [
+        "src/client/app/toolWelfare/datasets/manifest.json",
+        "src/client/app/toolWelfare/datasets/software.data.ts",
+        "src/client/app/toolWelfare/datasets/websites.data.ts",
+        "src/client/app/toolWelfare/datasets/welfare.data.ts"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "engines/gzh-pipeline/LICENSE",
+      "bytes": 1085,
+      "sha256": "5dc0f52c17588793c268e52ea30c8b80b7bd0f0f765d15a2220216b571e8dc90",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/SKILL.md",
+      "bytes": 32752,
+      "sha256": "59b57d27bf76cc8da84d1146675631e1f4d40353d89463599fc118904981134a",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/aihot/LICENSE",
+      "bytes": 1085,
+      "sha256": "a3baf627b04cee608b16c7e7a823eaa0d9995702df3407807878ee56da50cab8",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/aihot/SKILL.md",
+      "bytes": 3502,
+      "sha256": "37a9e5789c5df5192459b9a1a0b1c23cba1bf84fa6c527b5a41cf86f4bc38b5f",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/manifest.sha256.json",
+      "bytes": 2086,
+      "sha256": "1c0514e3b75ba08d0ce50934511236a8a1a743ab726e5acb4754c5614a6eff95",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/multiplatform_rewrite.md",
+      "bytes": 2700,
+      "sha256": "b644ff5dca7a03d679eb5c17bbcecac7b74ac11a4e0be66359a0d2dbfc110f1e",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/olive_journal_template.py",
+      "bytes": 36695,
+      "sha256": "0f173d513beef64e2a8e461769e5b433bb41d814aa965b6413a9c918f9fd874e",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/topic_selection.md",
+      "bytes": 32696,
+      "sha256": "a69aa068b010ecafd8b5471082022177c8b7c29b58a13d0034b0169ea8d6cb8d",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/traffic_monetization.md",
+      "bytes": 2054,
+      "sha256": "56c0c6805114d359fe513441c48eec5af231b22abe1e969ddc71680553ea8269",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/viral_playbook.md",
+      "bytes": 30538,
+      "sha256": "844f9e151762e7189d57b6accfab43e5d6dd775ea56adbebe6810f172506c0f7",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/visual_system.md",
+      "bytes": 32001,
+      "sha256": "ccdc2400068bd86da11a2a999ed19c3ef5421422eba23de9c5a3e9b036458d8b",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/workflow-guide.md",
+      "bytes": 1968,
+      "sha256": "7329c0d30da958e874649162ab3f9f5d3f1b64416b826c0521009bf03b0f4fbc",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/references/writing_playbook.md",
+      "bytes": 30130,
+      "sha256": "c5815895d6d3193d0650a29dc607228247cc67f4ee6d8b6ecc5374196eb6c72d",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/scripts/validate_article.py",
+      "bytes": 27961,
+      "sha256": "96f4fe35b6dddfd6c973ed1ae6739119412227b61599eeedfebb42aac8270713",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/gzh-pipeline/upstream.json",
+      "bytes": 1294,
+      "sha256": "a689d6db5f71a51e8d0558093ef05903c8492668feb06fcdc9de1057fef96d15",
+      "group": "engines.gzhPipeline",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 gzh-article-pipeline 与 aihot 参考规则；固定 commit 与文件校验清单",
+      "evidence": [
+        "engines/gzh-pipeline/LICENSE",
+        "engines/gzh-pipeline/upstream.json",
+        "engines/gzh-pipeline/manifest.sha256.json",
+        "engines/gzh-pipeline/aihot/LICENSE"
+      ]
+    },
+    {
+      "path": "engines/storydiffusion/NOTICE",
+      "bytes": 816,
+      "sha256": "725b15cc3b2a218e769631fa62e31e3324cb8d87e3deb9849030bb33595da60d",
+      "group": "engines.storydiffusion",
+      "license": "Repository MIT (adapter) + Apache-2.0 upstream NOTICE",
+      "reviewStatus": "cleared",
+      "provenance": "项目自研可选 Python Worker 适配器；不包含上游 StoryDiffusion 代码、模型权重或 PyTorch 运行时",
+      "evidence": [
+        "engines/storydiffusion/NOTICE",
+        "engines/storydiffusion/README.md"
+      ]
+    },
+    {
+      "path": "engines/storydiffusion/README.md",
+      "bytes": 1973,
+      "sha256": "46bb9a93bac8abf903008d90aff77537eae93df37afc7b8f2422b6e7484836b0",
+      "group": "engines.storydiffusion",
+      "license": "Repository MIT (adapter) + Apache-2.0 upstream NOTICE",
+      "reviewStatus": "cleared",
+      "provenance": "项目自研可选 Python Worker 适配器；不包含上游 StoryDiffusion 代码、模型权重或 PyTorch 运行时",
+      "evidence": [
+        "engines/storydiffusion/NOTICE",
+        "engines/storydiffusion/README.md"
+      ]
+    },
+    {
+      "path": "engines/storydiffusion/requirements.txt",
+      "bytes": 519,
+      "sha256": "1a5ae2c48e746a471dfeb06ad896e899f78d3870b97d4236182985360b233bbf",
+      "group": "engines.storydiffusion",
+      "license": "Repository MIT (adapter) + Apache-2.0 upstream NOTICE",
+      "reviewStatus": "cleared",
+      "provenance": "项目自研可选 Python Worker 适配器；不包含上游 StoryDiffusion 代码、模型权重或 PyTorch 运行时",
+      "evidence": [
+        "engines/storydiffusion/NOTICE",
+        "engines/storydiffusion/README.md"
+      ]
+    },
+    {
+      "path": "engines/storydiffusion/worker.py",
+      "bytes": 16973,
+      "sha256": "92a5fb319a796d70ff4688f070f4b9728b1303aad68a6515a9511283c7b75dbc",
+      "group": "engines.storydiffusion",
+      "license": "Repository MIT (adapter) + Apache-2.0 upstream NOTICE",
+      "reviewStatus": "cleared",
+      "provenance": "项目自研可选 Python Worker 适配器；不包含上游 StoryDiffusion 代码、模型权重或 PyTorch 运行时",
+      "evidence": [
+        "engines/storydiffusion/NOTICE",
+        "engines/storydiffusion/README.md"
+      ]
+    },
+    {
+      "path": "engines/writing-styles/khazix/LICENSE",
+      "bytes": 1099,
+      "sha256": "0e170b2be5e73adb4892de4b511ba1e3b76a0adbc11957e96ef8b3ad581a059f",
+      "group": "engines.writingStyles",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 khazix-writer 抽象写作方法与质检规则；已排除上游样文与个人内容",
+      "evidence": [
+        "engines/writing-styles/khazix/LICENSE",
+        "engines/writing-styles/khazix/NOTICE",
+        "engines/writing-styles/khazix/upstream.json"
+      ]
+    },
+    {
+      "path": "engines/writing-styles/khazix/NOTICE",
+      "bytes": 1543,
+      "sha256": "3343117bd681c6e63ec53021ff202adcfb6e5d77a064f7a20b33cae0418c3060",
+      "group": "engines.writingStyles",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 khazix-writer 抽象写作方法与质检规则；已排除上游样文与个人内容",
+      "evidence": [
+        "engines/writing-styles/khazix/LICENSE",
+        "engines/writing-styles/khazix/NOTICE",
+        "engines/writing-styles/khazix/upstream.json"
+      ]
+    },
+    {
+      "path": "engines/writing-styles/khazix/curated-rules.json",
+      "bytes": 3062,
+      "sha256": "50a5b91e5d5a7d739841217b44398f0dded744e15d49308db9afbc394500eb01",
+      "group": "engines.writingStyles",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 khazix-writer 抽象写作方法与质检规则；已排除上游样文与个人内容",
+      "evidence": [
+        "engines/writing-styles/khazix/LICENSE",
+        "engines/writing-styles/khazix/NOTICE",
+        "engines/writing-styles/khazix/upstream.json"
+      ]
+    },
+    {
+      "path": "engines/writing-styles/khazix/upstream.json",
+      "bytes": 1293,
+      "sha256": "474071177af6037ee6bf7fec9c8d56ceed09bcfae9d3748c941ed5ce67832172",
+      "group": "engines.writingStyles",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "上游 khazix-writer 抽象写作方法与质检规则；已排除上游样文与个人内容",
+      "evidence": [
+        "engines/writing-styles/khazix/LICENSE",
+        "engines/writing-styles/khazix/NOTICE",
+        "engines/writing-styles/khazix/upstream.json"
+      ]
+    },
+    {
+      "path": "src/client/app/museStudio/promptCatalog/datasets/manifest.json",
+      "bytes": 228,
+      "sha256": "471d193831fe21d56ed023c301f1fcb62885aede3fbd7b05cef6de833aa01462",
+      "group": "datasets.musePrompts",
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/museStudio/promptCatalog/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/museStudio/promptCatalog/datasets/muse-prompts.data.ts",
+      "bytes": 689828,
+      "sha256": "0943cf3cb712c0456caff101a15fb70ec496522ed07843d721fc22ab1b796743",
+      "group": "datasets.musePrompts",
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/museStudio/promptCatalog/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/promptLibrary/datasets/gpt-image-2.data.ts",
+      "bytes": 1172581,
+      "sha256": "793e5371b7421c72452727cd2c37a6341f460cb1c9be5d91bd85782d0e3960b3",
+      "group": "datasets.promptLibrary",
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/promptLibrary/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/promptLibrary/datasets/manifest.json",
+      "bytes": 274,
+      "sha256": "3266afa963e207442742aae4dfe462e323c1e0d17b62eb2bd54b456814ab9115",
+      "group": "datasets.promptLibrary",
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/promptLibrary/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/promptLibrary/datasets/prompts.data.ts",
+      "bytes": 3596603,
+      "sha256": "6c4aea8c15abe06819119205b00b44a45ae16d44e0f5ae8d877362b02de3682e",
+      "group": "datasets.promptLibrary",
+      "license": "Repository MIT (root LICENSE); 逐条来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "提示词数据由本地源 ai_prompt_ppg 生成（见 manifest.json），仓库未记录逐条上游来源",
+      "evidence": [
+        "src/client/app/promptLibrary/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/toolWelfare/datasets/manifest.json",
+      "bytes": 366,
+      "sha256": "1eda857cc214e4c6bbaa7c74895396edaf1a4a0b5db941c1eb4103a14032f4aa",
+      "group": "datasets.toolWelfare",
+      "license": "Repository MIT (root LICENSE); 第三方描述来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "公开工具/网站信息整理数据集（manifest.json 指向本地源 ai_prompt_ppg），逐条许可与文本来源未记录",
+      "evidence": [
+        "src/client/app/toolWelfare/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/toolWelfare/datasets/software.data.ts",
+      "bytes": 2089721,
+      "sha256": "4f5f8194a007f706e16df10bf961c955b67b2bb08448fc56b9158b0a47a3b678",
+      "group": "datasets.toolWelfare",
+      "license": "Repository MIT (root LICENSE); 第三方描述来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "公开工具/网站信息整理数据集（manifest.json 指向本地源 ai_prompt_ppg），逐条许可与文本来源未记录",
+      "evidence": [
+        "src/client/app/toolWelfare/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/toolWelfare/datasets/websites.data.ts",
+      "bytes": 12024,
+      "sha256": "0ba6b94e0578c683d094075c7d3158891f98cafaae62bb280517f9e5f8097557",
+      "group": "datasets.toolWelfare",
+      "license": "Repository MIT (root LICENSE); 第三方描述来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "公开工具/网站信息整理数据集（manifest.json 指向本地源 ai_prompt_ppg），逐条许可与文本来源未记录",
+      "evidence": [
+        "src/client/app/toolWelfare/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/client/app/toolWelfare/datasets/welfare.data.ts",
+      "bytes": 110810,
+      "sha256": "1c4659b21da0aba1aa0a9edd3e6c3195788e2abe98ce4f331b97691418650d8f",
+      "group": "datasets.toolWelfare",
+      "license": "Repository MIT (root LICENSE); 第三方描述来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "公开工具/网站信息整理数据集（manifest.json 指向本地源 ai_prompt_ppg），逐条许可与文本来源未记录",
+      "evidence": [
+        "src/client/app/toolWelfare/datasets/manifest.json"
+      ]
+    },
+    {
+      "path": "src/host/assets/carousel/01_hello_kitty.png",
+      "bytes": 1714757,
+      "sha256": "dbfc468291f00758d57b6ffccd6cdb513c5af7f04af2c64ef8f113658968c336",
+      "group": "assets.carousel",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add 23c932b"
+      ]
+    },
+    {
+      "path": "src/host/assets/carousel/02_restaurant.png",
+      "bytes": 1713404,
+      "sha256": "3050581cdada75362decdba790668d55bcb0e1905d91f100f7eeec9f8f5b5f1c",
+      "group": "assets.carousel",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add 23c932b"
+      ]
+    },
+    {
+      "path": "src/host/assets/carousel/03_fitness.png",
+      "bytes": 1764605,
+      "sha256": "641ef059b768ff692f1d0744ac53ebe5a4a6c74f85ad11a7ee4d2ecd1299d65b",
+      "group": "assets.carousel",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add 23c932b"
+      ]
+    },
+    {
+      "path": "src/host/assets/carousel/04_taupe_outfit.png",
+      "bytes": 1656782,
+      "sha256": "0d40b57bd95104c69d708d12dbad296f3ba4af19d3a33ba8acbb847ded96c045",
+      "group": "assets.carousel",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add 23c932b"
+      ]
+    },
+    {
+      "path": "src/host/assets/carousel/05_cat_ears.png",
+      "bytes": 1598611,
+      "sha256": "ee551a5fd2be15bc7363874f0c195746ea67b08cf92ececcf1c34d0a358c35f6",
+      "group": "assets.carousel",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add 23c932b"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/american-retro.png",
+      "bytes": 598091,
+      "sha256": "c5a488974a8e82dbd388d248c5fcb285174aeb46c12757de5ad65db60ff5fd89",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/bean-person.png",
+      "bytes": 301511,
+      "sha256": "b23b3723c65d91f986f968696a1b4547cd76a069fad2b3b845411f2dacbcf3ed",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/bw-manga.png",
+      "bytes": 591694,
+      "sha256": "ea5834f9dca66e37e42ace6c89ebd1f4ce98b74dcfb86a13b371191583ce32c1",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/colored-pencil-diary.png",
+      "bytes": 591358,
+      "sha256": "4be60ada046e408cfed9244668e55634dabf2381082f6b047a30fa69907340e4",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/guofeng-handdrawn.png",
+      "bytes": 580304,
+      "sha256": "1188ca3ca72aa5201c9f2c327e78d10d585551b91f6d16dc93458e018160309b",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/healing-picturebook.png",
+      "bytes": 588197,
+      "sha256": "61da6b23434398aa78c00588ebeb81610545007ffa4a54c2406ee0dc547d5b3a",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/japanese-manga.png",
+      "bytes": 569774,
+      "sha256": "683f2fa6762018a3086177deeafbac69ce5cef5d20e4798b7865a1c929b2977f",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/kids-crayon.png",
+      "bytes": 613773,
+      "sha256": "00a9cdbd84217aa45132c951b17770302a50d8d644bfb907cb859fc4dbdcc3d3",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/science-handdrawn.png",
+      "bytes": 605134,
+      "sha256": "fefd13ab0452b81de0ef982201991bcff9c706abd92435f1ef1dcb839f90a909",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/stick-figure.png",
+      "bytes": 251549,
+      "sha256": "7af9b983aee46fb6600b8a8f1f995e3b595be8ff0796229dd450367fae40a461",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/warm-pink-couple.png",
+      "bytes": 509297,
+      "sha256": "a674523f75f3b6361c9b0d4a936a6695eb45c261ee04fbd472c0506c9c7199ef",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/comic-styles/watercolor-comic.png",
+      "bytes": 573220,
+      "sha256": "815997427a9d94c3a52a43374bf008f7021d5c70e13577bf5b3451ca71e86a77",
+      "group": "assets.comic-styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的画风封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 207a2e4"
+      ]
+    },
+    {
+      "path": "src/host/assets/couple-comic/female_reference.png",
+      "bytes": 2651904,
+      "sha256": "30b76260edea9d439b53bd0e2d9fee5dd5ed792b2da38c1882959224191ae52e",
+      "group": "assets.couple-comic",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add c4eb08c"
+      ]
+    },
+    {
+      "path": "src/host/assets/couple-comic/male_reference.png",
+      "bytes": 2665648,
+      "sha256": "c510cfcf2f2f5fc89f745278f08faa5d55ee78de34772fe7932b333ba713c903",
+      "group": "assets.couple-comic",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add c4eb08c"
+      ]
+    },
+    {
+      "path": "src/host/assets/couple-comic/two_panel_style_reference.png",
+      "bytes": 2821533,
+      "sha256": "ef4f80431c05a9e9ade444dcb1036b4d9aaf08cd1e356310d1e008f5f862b59f",
+      "group": "assets.couple-comic",
+      "license": "Repository MIT (root LICENSE); 生成服务条款待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "AI 生成图片；文件内嵌 C2PA 元数据标明 ChatGPT gpt-image（trainedAlgorithmicMedia）",
+      "evidence": [
+        "C2PA metadata embedded in PNG",
+        "git add c4eb08c"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/before_after.webp",
+      "bytes": 30902,
+      "sha256": "e0678f8d75693bfe13d11c4decbc77ac2834032e8ea7ea1f4add2805b2edc42b",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/color_variants.webp",
+      "bytes": 9726,
+      "sha256": "c9cb5b0eea04543f1ce64eacfc0ffde0cd9e97bd581e2d3477108d90eee35601",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/detail_slice.webp",
+      "bytes": 12006,
+      "sha256": "6d429fd9b7946b07d725df53737fab30aa4acaa8d5c484c6abc23db5c182685b",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/festival_theme.webp",
+      "bytes": 46696,
+      "sha256": "e86b340407b342cf5ca8a9d95831f5547add5a40c8ee64570c206dcd9cce5834",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/flat_to_scene.webp",
+      "bytes": 80352,
+      "sha256": "446d39000f57e4fec0f444f8e92189a3c6926579f815415d770c13beceae50da",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/handheld_pov.webp",
+      "bytes": 26058,
+      "sha256": "59b83a090df966ddbcf46e7f792438095c70e0bfc1fb83a21ec6a79264ff5e4f",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/model_shot.webp",
+      "bytes": 33268,
+      "sha256": "03f8f9ef58640d73200fae47ff25292ba72cb6039cc77b7f5e8b3181de979d96",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/multi_angle.webp",
+      "bytes": 27560,
+      "sha256": "920968a198078101f62223dee8700805ef735d6168af347334a4ff45412f0c22",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/packaging_box.webp",
+      "bytes": 36326,
+      "sha256": "2e5f47b7182e02eab7de26b63e180627716b8292f509271ebbb477a6dadb7573",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/product_suite.webp",
+      "bytes": 65084,
+      "sha256": "6b91b2eccb7fa00bd824180bd13bf39ae87c1c1f09afe7e0d25ffa624e42d3e9",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/promo_poster.webp",
+      "bytes": 22416,
+      "sha256": "5824fa73e6142ff1585266fcba20b8ff9d6de3ae66ccbc3e9b1c5fb9ec73f947",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/scene_photo.webp",
+      "bytes": 45500,
+      "sha256": "cb9cee59f8491a83a1e3adae74504ef8c9fe3fbd98b833925d5003d995a48124",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/selling_point.webp",
+      "bytes": 12412,
+      "sha256": "2b9e14b8f5615806c1fb6da7ea6b3592e17262dcdd084fe57851daac506fdcbf",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/size_compare.webp",
+      "bytes": 21402,
+      "sha256": "1bc7082091cf8efa9acbc5d7205b60393e083938a82caf835882b55eaa7626fd",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/texture_macro.webp",
+      "bytes": 76056,
+      "sha256": "e67cb19ce6130dcb0c9947be3c0af96670da958b7def4366a6da2af4b6976c40",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/video_cover.webp",
+      "bytes": 35068,
+      "sha256": "b27508ed506991b79760568fd5d3570fa5565e5637bfda23079b2434202d096a",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/virtual_tryon.webp",
+      "bytes": 24660,
+      "sha256": "4acd76ce4b6fd0cd4c063077c08eccc8a145fead8ac15d15d972e67369c436cc",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/ecom-tools/white_bg.webp",
+      "bytes": 21358,
+      "sha256": "1678b35a17dfc9fdde97ca46239014002581db6a8d6f45a4038f27c4aaecfc73",
+      "group": "assets.ecom-tools",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的电商工具预览图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add e2ab146"
+      ]
+    },
+    {
+      "path": "src/host/assets/storybook-themes/dinosaur-world.png",
+      "bytes": 150080,
+      "sha256": "20b295b39c086b6eeb0c77268678e7b4b27c281c4c0ed643337e0bdd01151d74",
+      "group": "assets.storybook-themes",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ]
+    },
+    {
+      "path": "src/host/assets/storybook-themes/kindergarten-diary.png",
+      "bytes": 153879,
+      "sha256": "c0960d7d09f2a4b64223946c3b1de4f1a292c74ea207e11da2c21f04e02b0df4",
+      "group": "assets.storybook-themes",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ]
+    },
+    {
+      "path": "src/host/assets/storybook-themes/magical-forest.png",
+      "bytes": 146145,
+      "sha256": "f893c2389f131c17abea6aae70115a8a7ae4713e385e75562df4aeef7e09bf44",
+      "group": "assets.storybook-themes",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ]
+    },
+    {
+      "path": "src/host/assets/storybook-themes/ocean-adventure.png",
+      "bytes": 147631,
+      "sha256": "e5199c1b4d8572412ccee9fe5fb3cde30a679e0ac92acd2c2ab849818c50e9a2",
+      "group": "assets.storybook-themes",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ]
+    },
+    {
+      "path": "src/host/assets/storybook-themes/princess-castle.png",
+      "bytes": 147879,
+      "sha256": "f4e2f59878b00c0c687d211cd69e5242ecc48990d4b25969785407100a7f90be",
+      "group": "assets.storybook-themes",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ]
+    },
+    {
+      "path": "src/host/assets/storybook-themes/star-adventure.png",
+      "bytes": 119457,
+      "sha256": "d7fde52df948d5f6217d3f5c4f5a5aecc533fff0d82281e28bcb42f341949730",
+      "group": "assets.storybook-themes",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的故事主题封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 7ddc4c1"
+      ]
+    },
+    {
+      "path": "src/host/assets/styles.json",
+      "bytes": 144981,
+      "sha256": "09562ce6c984f380fe4924fa1b75d9b2a08dc73d177cdc31c954216c6a7606c7",
+      "group": "assets.styles",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "集成双引擎视频能力时引入的 99 条风格规则，无单独来源/许可文件",
+      "evidence": [
+        "git add 006ef96"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/danglian.png",
+      "bytes": 533203,
+      "sha256": "8609c560b877b6e06c4c84757457c4c1dcbf26f90274c2152751e9a9f4df238e",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/longform_writing.png",
+      "bytes": 1040032,
+      "sha256": "9cfab43cdaf830098a097363739d33f19fe4ee52917535f415a527a3a879794f",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/product_launch.png",
+      "bytes": 2332384,
+      "sha256": "e6c6bf62bbacba97aee8f2e22765271c7b79931056a95292028814f9574f9c06",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/video_script.png",
+      "bytes": 2891045,
+      "sha256": "6b7da8911859be07eb8f03de6eeda88396621a5283b02a97fcf3de0d61b7dd14",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/wechat_comment.png",
+      "bytes": 892402,
+      "sha256": "2d8f52579ddf8aae34425eb4804a048f9c5bfa906071591537f094dd857f22ea",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/wechat_deep_read.png",
+      "bytes": 2597817,
+      "sha256": "44c303536b1a64e4ed1fd64943113a9f4e7bf5b2dafbccad51c2bda3b54c92f4",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/xhs_grass.jpg",
+      "bytes": 479580,
+      "sha256": "9ceabdf9c18c40c16a5c0380c7127d08153c92b1396e7d7f37a443e299d244cc",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/xhs_tips.png",
+      "bytes": 2820269,
+      "sha256": "43dac6ab682f6f41022b8009d4752d9bde521c9d04ca1830d60805c2b43ad0c6",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/assets/template-covers/zhihu_answer.png",
+      "bytes": 2439103,
+      "sha256": "605d9574894b54706dec0629da3fa2f0a42b34f050bec1657003d21217f47a6b",
+      "group": "assets.template-covers",
+      "license": "Repository MIT (root LICENSE); 来源待确认",
+      "reviewStatus": "pending-owner-confirmation",
+      "provenance": "仓库提交直接引入的模板封面图；文件无内嵌来源或授权元数据",
+      "evidence": [
+        "git add 4449b06",
+        "git add 09af0a0"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/LICENSE",
+      "bytes": 1390,
+      "sha256": "30ead9557a3e589d95f62df23fceae43eb4f49e5e90fb87e75a52c9aada3c84f",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/NOTICE",
+      "bytes": 1621,
+      "sha256": "fe20920b61e8be997dc9d14774bb41c81ed2b4cb954d5c1e8fd4edb9559dab2d",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/VENDOR.md",
+      "bytes": 4360,
+      "sha256": "4738c1f722e07f102c298bbe2cea59b2f19d30ee15e367d1ae33b2401d0cf046",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-preset-video/cordis.patch.yml",
+      "bytes": 922,
+      "sha256": "557b3dc46502adafc5f290965a6b76eb27aa7ee1b180e3976d5fe37a7130e0c8",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-preset-video/index.js",
+      "bytes": 16141,
+      "sha256": "802f63e4523a0bacacfbd9c7c1d4539a4688ae9e1a8515d68b545cb15cc17a82",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-preset-video/package.json",
+      "bytes": 287,
+      "sha256": "f8fe02ed420ba5187625b5d487c87b24f370cac8fd599cdff812f87db6091649",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-avatar/avatar-engine.js",
+      "bytes": 34258,
+      "sha256": "326601470efee6a9e7fd71eadef8764e8d35d6d2da7d5745e8e1f37d11d74870",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-avatar/index.js",
+      "bytes": 3540,
+      "sha256": "1d3bcf53c9c297de591be4917946239408fcc029a6e0bd453eeb2af7b46ee9ba",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-avatar/package.json",
+      "bytes": 268,
+      "sha256": "6593800f0ecb3cc3ef0828e811d5a10e399ce98ba66da5ddaf6ca6b20240c5e1",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-local-tts/index.js",
+      "bytes": 37011,
+      "sha256": "227ad53f38439371dba11de20f238aebd20228aeeac01ec7c1d82c8d35e46d9b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-local-tts/package.json",
+      "bytes": 271,
+      "sha256": "5f6f2dd89111ffc689171ca29a41d831b7aeb8de69169694208344fdb85f9f3e",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-local-tts/tts-config.js",
+      "bytes": 15447,
+      "sha256": "ff4f02f4f89e5ee4c31a9c8ffe6a2ce40c7b70a9a85ceca36721280f45a7bb20",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-local-tts/tts-installer.js",
+      "bytes": 16652,
+      "sha256": "8687f0fe97d9158139d3162b373df03854681cb396c19c4e4441960e105a671b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-local-tts/tts-server-manager.js",
+      "bytes": 9530,
+      "sha256": "b6dd6f658e265d136169eb4adacbe58d5ca56bf77733b1ea2f4f9996b576d0d1",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-local-tts/voice-manager.js",
+      "bytes": 57258,
+      "sha256": "071a3306ec165d3e885b8aa3864421019415d94a044d3d856e7985eb619d77cb",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/ai-coder.js",
+      "bytes": 72684,
+      "sha256": "57dd764cf17a285c1913f4cb737fa1fda1c589c69f9ab7a87d78404d9c70f8d5",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/ai-director.js",
+      "bytes": 36848,
+      "sha256": "fc5967d7cbb92046c513e0bbfd9c2f5d54fd37afba326ffcb5e2af50c469700b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/asset-manager.js",
+      "bytes": 16809,
+      "sha256": "009faba151d08c423291d1bb901c6ae819858f4c6e579e6a6e71fbc45f5c7b2c",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/audio-coder.js",
+      "bytes": 17299,
+      "sha256": "1dc7c6108bbd28e6c8f9409bad47c1c4f122fe5baf32daef6f97a5df1244ff67",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/audio-dsp.js",
+      "bytes": 32290,
+      "sha256": "dbcf129e714b4b6bcb99371fb3d12a18c6db17648700261a11604edf00489dfe",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/audio-synth.js",
+      "bytes": 15782,
+      "sha256": "88ddcab89a4efbd752762fa9a3655b2f3edd07f348dbd4e44a3c0bbf9ce8f24b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/beat-analyzer.js",
+      "bytes": 35425,
+      "sha256": "66ffbde38a344c5d1a812f5bef814d0285deb7272832671d196a6c40869ad232",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/cloud-media.js",
+      "bytes": 43312,
+      "sha256": "645db5e7d693303b57e77b82aa2e2e73de9e13f41df03f742c0b72a606d8b0f3",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/genre-router.js",
+      "bytes": 13731,
+      "sha256": "cd15f16173da73b2830314e1f567eb9440c9d2bbc76dea48a8903699ab7b55b8",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/html-generator.js",
+      "bytes": 135797,
+      "sha256": "af9005a070c1f3192a2f0c0176daf54ef7b1bc6ed3b8e5114f394f36344eda99",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/index.js",
+      "bytes": 39126,
+      "sha256": "8a530c6b8d03e7601606d8b64e0c2eb7e2b1c808c9dc4f82e8ea03ded2cc5d58",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/llm-client.js",
+      "bytes": 47770,
+      "sha256": "a9c7d8b4653ed9111c549b0e722a421d126ba95fd4cf9778adcfa190079543f2",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/media-editor.js",
+      "bytes": 10198,
+      "sha256": "d9d2a4140bcf89b46a3f7393d02ee6ae72d85095c4bd8f65beddf88fea9a0699",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/narrative-diorama.js",
+      "bytes": 62154,
+      "sha256": "5d780d1b7fd22e4396bbd0d5a7d25c20ac12b187f33e176c1a95ace10b13185b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/package.json",
+      "bytes": 301,
+      "sha256": "fc76357374874358ff07741593b037d84d0f0af6134b64f289291f4f8dbd1821",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/pipeline-orchestrator.js",
+      "bytes": 70434,
+      "sha256": "1f18aab45c29372b4a8e6a99d4bc814d3f123f3ef8fc67e8a5fb1f8967da46c7",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/plan-schema.js",
+      "bytes": 78186,
+      "sha256": "ccf1404d90ab145b49c078468a829e6cd7a1b220e42debccbed296195e356723",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/publish-pack.js",
+      "bytes": 6291,
+      "sha256": "8c6c5299169bef2b3c7426f2a56773369d190d7b33dbf9bd159be0af1c6aeb86",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/reference-analyzer.js",
+      "bytes": 28666,
+      "sha256": "329de3f0bc7d8517d85ce3b50f05bbdb8a1f590ce1c0b0eca7c34c71ffe8f99c",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/remotion-generator.js",
+      "bytes": 87900,
+      "sha256": "1d8fdd059e562b532f6d23e1088b08b1bb22c48ebb9f19dd944d553ae9d8bc58",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/shotcraft-lib.js",
+      "bytes": 167010,
+      "sha256": "b84fab6491510ff3b0811c94eddaadb83bd49fb32111dc577f78ba17d3270c6d",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/task-manager.js",
+      "bytes": 20843,
+      "sha256": "6c09748d51521b764ea32cc4ea85dcf0cb194054cd1729ed706688009089947d",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/template-plaza.js",
+      "bytes": 15122,
+      "sha256": "c95da335cea6b2e2dff622264c50d5c78f60fbe3d8e2462c54c92ddb4e05a769",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/vendor-clip.js",
+      "bytes": 5966,
+      "sha256": "53ea8a431c6ef2d5fd269e620040cf1550ce10d253defc847bb5a2e9cee676e2",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/vision-grounding.js",
+      "bytes": 11391,
+      "sha256": "80c71a144781728542c35d888717b462108c3a78e2ecfc6dd71aaf2602a51e1d",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-media/voice-master.js",
+      "bytes": 17293,
+      "sha256": "1e61ba18a6694a23bcd68e130b887a9283efca74a9f7172a7e2b16a4bdfc5d07",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-video-suite/frame-renderer.js",
+      "bytes": 24194,
+      "sha256": "a5cac1e99ec135a5a4c2ab64cf4396798a901ae687ec66d49e383c8f63d057d3",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-video-suite/index.js",
+      "bytes": 29027,
+      "sha256": "9f5f3afdc476fed16c925e15cf72df4fd5d4d926f0ff0a2afa16b9d357f6ac09",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-video-suite/package.json",
+      "bytes": 270,
+      "sha256": "65259a290bab542eb6d833aa5616ed5f9498b022a98d19d8444494208b41f0a2",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-video-suite/qa-checker.js",
+      "bytes": 15276,
+      "sha256": "0a1e1a2bb39ed3cbed27996ed08e2f45a31f43ed59decd053f7f407232af193a",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-tool-video-suite/segment-cache.js",
+      "bytes": 7489,
+      "sha256": "0786fade568ed50919a16f970dc5b063931e625caa749856cb2dea2bdb86c5dc",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-video-app/cordis.patch.yml",
+      "bytes": 302,
+      "sha256": "79617036f97edb2f9e3b6711394ef5ab54ef8e764dbd74683a6ad17b452ec522",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-video-app/package.json",
+      "bytes": 178,
+      "sha256": "503caa6f0165988c20dda5e5e229a5c4e80bb828a962f91abaee8d67105da12c",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-web-video-workbench/cordis.patch.yml",
+      "bytes": 151,
+      "sha256": "eb1e19db43323a294b870824dec011af95f11c65a5f92d7eac341e36a3504772",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/dsh-web-video-workbench/package.json",
+      "bytes": 580,
+      "sha256": "ad858c579c75db88192c587c140a98f671e65884c83a96f391ffb6fa202c2c67",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/compliance.js",
+      "bytes": 18029,
+      "sha256": "82d8c30be7288a77bfa164625fab2538b21766a71623cc03eb3607ff018575f4",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/duration-policy.js",
+      "bytes": 13279,
+      "sha256": "c78fb6d359e2eb19e46d7fb056a444116fbe42e03e29bfd48a9e6a2158874824",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/fonts/LICENSES.md",
+      "bytes": 1498,
+      "sha256": "213e98e1d8114bc6ba15c8b4b6207ee073684870e1bf022e2ac84ab66de7cf41",
+      "group": "videoEngine.fonts",
+      "license": "SIL Open Font License 1.1 (OFL-1.1)",
+      "reviewStatus": "cleared",
+      "provenance": "Noto Sans SC 与 Source Han Serif SC 字体文件，随目录保留 OFL.txt 与 LICENSES.md",
+      "evidence": [
+        "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+        "src/host/videoEngine/packages/shared/fonts/LICENSES.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/fonts/NotoSansSC-VF.woff2",
+      "bytes": 7783364,
+      "sha256": "0fe36c8e0cef92f1134a2e0b2453edf2074d5ded4ffe7c38500b4fa6814310e8",
+      "group": "videoEngine.fonts",
+      "license": "SIL Open Font License 1.1 (OFL-1.1)",
+      "reviewStatus": "cleared",
+      "provenance": "Noto Sans SC 与 Source Han Serif SC 字体文件，随目录保留 OFL.txt 与 LICENSES.md",
+      "evidence": [
+        "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+        "src/host/videoEngine/packages/shared/fonts/LICENSES.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+      "bytes": 4082,
+      "sha256": "dc5b815a06c6e48a7d32f075fa3ad52076ae2bd1287d5fe2678d950f0ac174fe",
+      "group": "videoEngine.fonts",
+      "license": "SIL Open Font License 1.1 (OFL-1.1)",
+      "reviewStatus": "cleared",
+      "provenance": "Noto Sans SC 与 Source Han Serif SC 字体文件，随目录保留 OFL.txt 与 LICENSES.md",
+      "evidence": [
+        "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+        "src/host/videoEngine/packages/shared/fonts/LICENSES.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/fonts/SourceHanSerifSC-Heavy.woff2",
+      "bytes": 1228904,
+      "sha256": "a8a5b285c7c21298fe1ecdd53bdc0a21571a3504e86159f97303936b32b16889",
+      "group": "videoEngine.fonts",
+      "license": "SIL Open Font License 1.1 (OFL-1.1)",
+      "reviewStatus": "cleared",
+      "provenance": "Noto Sans SC 与 Source Han Serif SC 字体文件，随目录保留 OFL.txt 与 LICENSES.md",
+      "evidence": [
+        "src/host/videoEngine/packages/shared/fonts/OFL.txt",
+        "src/host/videoEngine/packages/shared/fonts/LICENSES.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/hardware-guard.js",
+      "bytes": 15109,
+      "sha256": "94b97856fa402ea86a79bf5fdb1defb438ae53d78a3dcbe2088c2e7b16ac5fc2",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/index.js",
+      "bytes": 41299,
+      "sha256": "015c0bd2a3f45dd0ba046f64299dcf1fdff63813eab6cf084aba9233ef59c1aa",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/meta-guard.js",
+      "bytes": 15281,
+      "sha256": "4d9b265ee48301d8253172fdbf286115f97a0b17f4189548a726caf80556f29b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/package.json",
+      "bytes": 249,
+      "sha256": "edca4d11a3a96d9ea90b2997138c167e6979e51d3b8ffe1b8dcb92e9c16ec18e",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/packages/shared/subtitle-engine.js",
+      "bytes": 13658,
+      "sha256": "0f95d287825f1ebf6b5452316c3902f487bae4fc425fe303f925f5e1583623ad",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/dsh-runner.mjs",
+      "bytes": 21340,
+      "sha256": "7b078372f09911204f710e72ada39a51ee9e4235025c8b180b9e53c779ac60c0",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/install-profile.mjs",
+      "bytes": 6493,
+      "sha256": "971fba0beb9240ade5006c43b0ea58b0f663e553d6c3efda69e81d148d99fc60",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/install-tts-engine.mjs",
+      "bytes": 2589,
+      "sha256": "cccabb5b6bd4d33723227c3453fe715266a4caf69511b2b8b592c2038c2f300d",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/install-tts-engine.ps1",
+      "bytes": 2939,
+      "sha256": "674b16116933c3d8a28f512380f4a39284358e34305d54910be7052f04371e67",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/pack-bundle.mjs",
+      "bytes": 3060,
+      "sha256": "4070a309a3a14080e40dda6e489b516aaa6f631f01f9f60dede9b1fecd382e76",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/self-test.mjs",
+      "bytes": 134490,
+      "sha256": "5f761fc51254ab0624aa3affcfe5ea89919f894fd442648c318e0d1e53b2a3e4",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/tts-bridge.py",
+      "bytes": 19230,
+      "sha256": "c648b4e27b2108c3cd19dd56dad300b8b8e0a21411b65163a81f318f8d9d0ccd",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/scripts/tts-server.py",
+      "bytes": 12993,
+      "sha256": "881b89d35e25c6eb2f27f696e72f7daa41609140d1bb5df77bb33b305a2a5e40",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/MOTION.md",
+      "bytes": 1476,
+      "sha256": "fc0edd7566869604553418624d9ff464de9320ac14803179d2c4392d7a036f7c",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/cover.png",
+      "bytes": 1263138,
+      "sha256": "e6a1c11ef055d24db064e09f29a5f521c24d7c4dce0e1974d023815e1a26c550",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/script.json",
+      "bytes": 24102,
+      "sha256": "9b656b065e8b42414f75a0284e475e5deb9c8a4e6e62d4d8a2ac767ee88baf25",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/data-ranking-story/template.json",
+      "bytes": 2559,
+      "sha256": "a6a6c3e0de00a7c4cdb9dd44a04e7051d72a6a94b8df1da0943347a5e3417bc5",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/MOTION.md",
+      "bytes": 5040,
+      "sha256": "255e751bc5fad12fd2ad7355be4460bfe3529e18504b5bdc346a800634721c5a",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/cover.png",
+      "bytes": 906326,
+      "sha256": "fc5fd6771c0000ace39a53ed6b9f1272253d39260257d0590cdf1f862fb3154f",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/script.json",
+      "bytes": 290951,
+      "sha256": "c3104f92023b0a332074fa76f16db2fda63876f3e820b62fe9c445aee24c924f",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/history-epic-beat/template.json",
+      "bytes": 3545,
+      "sha256": "653b7c8dea08e39f0f84b2e7d64d769d8ab5cc1de4f86d97c6e30f205f5cb14a",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/MOTION.md",
+      "bytes": 397,
+      "sha256": "0cd79e2d92bcc8ac878b12674fdaa04c326fbb43a2069e3a5a213b9bde098c21",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/cover.png",
+      "bytes": 864598,
+      "sha256": "595b04c275acf2d5c1d3176d3cfc1eeda512ec6ced08b2b356794fcdb7da18dc",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/script.json",
+      "bytes": 450662,
+      "sha256": "340ba632fbab263b4d14444eb922120f33b75fb0154f0dafbf351b0989b2976b",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/saas-ui-tutorial/template.json",
+      "bytes": 2131,
+      "sha256": "9e9b59a1b3fc61312a8a70ace2b9e0c116d833899002d599031bb3a4e19c7f52",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/MOTION.md",
+      "bytes": 1555,
+      "sha256": "3f560798bf063eecde80a438fee2c9992d95c4258899698ea94f705002e123d3",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/cover.png",
+      "bytes": 1249419,
+      "sha256": "08764bcea07b28a8d5946e0f8209d9a3a74020422302aaa5e6202f288714cfbf",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/script.json",
+      "bytes": 30446,
+      "sha256": "93ae50e80e2070caadf31157b3f012934da9e182eb9d4e2853257fc071c9049d",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/science-visual-explainer/template.json",
+      "bytes": 2669,
+      "sha256": "dddb42240a25d9da30bcc8c840bd7af2a6ac9710b1a2a8a51f4cebcd24c80e5e",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/MOTION.md",
+      "bytes": 397,
+      "sha256": "0cd79e2d92bcc8ac878b12674fdaa04c326fbb43a2069e3a5a213b9bde098c21",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/cover.png",
+      "bytes": 1017246,
+      "sha256": "61e507a7cf1c21bfd9ef919a6d8a2dcf09c326261e2054d637b7e8e37baff351",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/script.json",
+      "bytes": 239029,
+      "sha256": "e894cac02ff688414f4ed52bd6297f650c5dd8349de2e6835ef25949a23c3df0",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/templates/cinepulse-hub/tech-launch-keynote/template.json",
+      "bytes": 2198,
+      "sha256": "37ce0970786216185fafc8b74922ec4cce948c54ebfe4fd40dddc7dfdaf94b77",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/voice-packs/README.md",
+      "bytes": 3971,
+      "sha256": "052d7b8a9a7c0e249ef18a706ce06782150107befc3308828bac728cd4bcda9a",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    },
+    {
+      "path": "src/host/videoEngine/voice-packs/catalog.example.json",
+      "bytes": 2442,
+      "sha256": "01c69a7f1d49707cbd446194de4aca92c36deec2fd6e5bfc8e89ca719e1b0ba7",
+      "group": "videoEngine",
+      "license": "MIT",
+      "reviewStatus": "cleared",
+      "provenance": "vendored dsh-video-workbench 本地视频引擎、cinepulse-hub 模板与适配脚本",
+      "evidence": [
+        "src/host/videoEngine/LICENSE",
+        "src/host/videoEngine/NOTICE",
+        "src/host/videoEngine/VENDOR.md"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "electron",
+      "name": "Electron 运行时",
+      "version": "44.7.0",
+      "license": "MIT（含 Chromium 第三方许可文本）",
+      "reviewStatus": "cleared",
+      "evidence": [
+        "SBOM.json",
+        "THIRD_PARTY_NOTICES.md",
+        "desktop/generate-sbom.mjs"
+      ],
+      "notes": "运行时随安装包分发，Electron 发行物自带 LICENSE.electron.txt 与 LICENSES.chromium.html"
+    },
+    {
+      "id": "better-sqlite3",
+      "name": "better-sqlite3 / SQLite",
+      "version": "12.11.1",
+      "license": "MIT（JS wrapper）/ SQLite Public Domain",
+      "reviewStatus": "cleared",
+      "evidence": [
+        "SBOM.json",
+        "THIRD_PARTY_NOTICES.md",
+        "desktop/generate-sbom.mjs"
+      ],
+      "notes": "原生二进制随独立版打包，JS wrapper 随插件包分发"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg / FFprobe",
+      "version": "7.1 full build（上游 b08d7969c5）",
+      "license": "GPL-3.0-or-later",
+      "reviewStatus": "pending-legal-review",
+      "evidence": [
+        "desktop/ffmpeg-source-offer.txt",
+        "desktop/build.mjs",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "notes": "随安装包分发；需在公开发布前落实 GPLv3 对应源码提供方式与法务复核"
+    },
+    {
+      "id": "remotion",
+      "name": "Remotion 依赖",
+      "version": "4.0.542（锁文件版本）",
+      "license": "Remotion License（非 OSI）",
+      "reviewStatus": "pending-legal-review",
+      "evidence": [
+        "THIRD_PARTY_NOTICES.md",
+        "SBOM.json"
+      ],
+      "notes": "独立版当前仅使用本地 HTML 渲染，不打包 Remotion 运行时；如启用商用分发前需确认许可"
+    },
+    {
+      "id": "windows-sapi",
+      "name": "Windows SAPI 语音合成",
+      "version": "OS-provided",
+      "license": "Windows 系统能力，不随包分发",
+      "reviewStatus": "cleared",
+      "evidence": [
+        "docs/standalone/ACCEPTANCE.md"
+      ],
+      "notes": "运行时调用系统语音组件，不重分发语音引擎或声音模型"
+    }
+  ]
+}

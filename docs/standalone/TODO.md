@@ -5,7 +5,7 @@
 - [x] P0.1 冻结发布标签 v0.5.5（`d258b23`）和开发基点 `0467143`，建立 `app` 工作区。
 - [x] P0.2 识别并隔离叠号面板、分集归档、MCP、接口、凭据设置及工具目录的工作区增量；只迁源码与文档。
 - [x] P0.3a 登记 14 组功能、路由落点、宿主依赖和数据，并准备虚构离线工程。
-- [ ] P0.3b 完成逐资源再分发许可对账。
+- [ ] P0.3b 完成逐资源再分发许可对账。（逐资源清单与门禁已落地：177 个受管文件登记 SHA-256/许可/来源证据/状态，15 个资源组与 5 个运行时组件；字体 OFL、videoEngine/writing-styles/gzh-pipeline MIT、StoryDiffusion 适配器与 Electron/better-sqlite3 已核实，`pnpm licenses:resources` 通过；严格门禁仍余 63 个图片/数据集待项目方确认、FFmpeg GPLv3 与 Remotion 许可待法务复核）
 - [x] P0.4 记录插件基线类型检查、构建及测试。
 - [x] P1.1 独立窗口、沙箱、私有路由及后台 MessagePort 流和取消。
 - [x] P1.2a SQLite 实际写入和重启；中文 FormData、Range。

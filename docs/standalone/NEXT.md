@@ -22,3 +22,5 @@
 安装与更新断点：`desktop/installer-smoke.ps1` 已在本机隔离目录通过安装、安装版启动、安装版视频 smoke、覆盖升级、卸载及用户数据保留；安装包含 `SOURCE-OFFER.txt`，新 SHA-256 为 `15c320aeeb648a18364b8cff05dadfff721f4810b6748cf11a545b61df23aa98`（SBOM 258 组件）。更新检查已支持离线回退提示，但签名证书、签名自动更新通道、干净 Windows 虚拟机复验和 GPLv3 法务/源码提供仍未完成。
 
 P3.2b 脱敏断点：统一 `src/host/storage/secretScrub.ts` 已覆盖任务/发布持久化、备份导出与恢复、旧库导入、文字/ComfyUI/Muse 上游错误摘要；备份与旧库迁移仅保留白名单可移植设置及 `textgen` provider/model，应用日志保持脱敏且无凭据落盘。待下次 `pnpm package:win` 重打包将该改动纳入安装包；签名、干净机、外部授权服务和 GPLv3 法务/源码提供仍为外部缺口。
+
+P0.3b 许可对账断点：`scripts/check-resource-licenses.mjs` 生成并校验 `docs/standalone/resource-licenses.json` 与 `RESOURCE_LICENSES.md`，逐文件覆盖 177 个内置资源与 5 个运行时组件，并接入 `prepack`/`release`/`package:win` 常规门禁。常规检查通过；`pnpm licenses:resources:strict` 仍因 63 个项目素材/数据集待确认与 FFmpeg、Remotion 2 项待法务复核而失败，故 P0.3b 保持未勾选。下一步需要项目方确认图片生成条款/原创性与数据集来源，法务确认 FFmpeg GPLv3 源码提供和 Remotion 许可后，将对应规则状态改为 `cleared` 并重跑 `--write` 与 `--strict`。
