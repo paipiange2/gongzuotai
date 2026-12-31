@@ -87,6 +87,8 @@ function createId() {
   return `pa-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
 
+const desktop = () => typeof window !== 'undefined' && window.location.protocol === 'app:'
+
 export type StoreSource = 'host' | 'local'
 
 export interface LoadResult {
@@ -103,6 +105,7 @@ export async function loadCreations(): Promise<LoadResult> {
     // Reconcile any legacy local records into the Host before clearing the
     // local copy — otherwise drafts saved while offline would be silently
     // dropped once the Host comes back.
+    if (desktop()) return { creations: hostRecords, source: 'host' }
     const localRecords = loadLocal()
     if (localRecords.length) {
       await reconcileIntoHost(hostRecords, localRecords)
@@ -147,7 +150,8 @@ export async function saveCreation(draft: CreationDraft): Promise<{ record: Crea
   try {
     const record = draft.id ? await hostUpdate(draft.id, draft) : await hostCreate(draft)
     return { record, source: 'host' }
-  } catch {
+  } catch (error) {
+    if (desktop()) throw error
     // Local fallback: upsert in-memory and persist to localStorage.
     const record = upsertLocal(draft)
     return { record, source: 'local' }
@@ -158,7 +162,8 @@ export async function setStatus(id: string, status: CreationStatus): Promise<{ r
   try {
     const record = await hostSetStatus(id, status)
     return { record, source: 'host' }
-  } catch {
+  } catch (error) {
+    if (desktop()) throw error
     const current = loadLocal()
     const record = current.find((item) => item.id === id) ?? null
     if (record) {
@@ -174,7 +179,8 @@ export async function removeCreation(id: string): Promise<{ ok: boolean; source:
   try {
     await hostDelete(id)
     return { ok: true, source: 'host' }
-  } catch {
+  } catch (error) {
+    if (desktop()) throw error
     const next = loadLocal().filter((item) => item.id !== id)
     saveLocal(next)
     return { ok: true, source: 'local' }

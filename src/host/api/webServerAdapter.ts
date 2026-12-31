@@ -1,4 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 
 /**
  * Bridges Node's `IncomingMessage`/`ServerResponse` (the shape the official
@@ -49,7 +51,7 @@ function readBody(req: IncomingMessage): Promise<ArrayBuffer | null> {
 }
 
 /** Convert an `IncomingMessage` into a Fetch `Request`. */
-export async function toWebRequest(req: IncomingMessage): Promise<Request> {
+export async function toWebRequest(req: IncomingMessage, signal?: AbortSignal): Promise<Request> {
   const url = requestUrl(req)
   const headers = new Headers()
   for (const [key, value] of Object.entries(req.headers)) {
@@ -59,7 +61,7 @@ export async function toWebRequest(req: IncomingMessage): Promise<Request> {
   }
   const method = req.method ?? 'GET'
   const body = method === 'GET' || method === 'HEAD' ? null : await readBody(req)
-  return new Request(url, { method, headers, body })
+  return new Request(url, { method, headers, body, signal })
 }
 
 /** Write a Fetch `Response` into a Node `ServerResponse`. */
@@ -70,6 +72,6 @@ export async function sendWebResponse(res: ServerResponse, response: Response): 
     headers[key] = value
   })
   res.writeHead(response.status, headers)
-  const body = await response.arrayBuffer()
-  res.end(body.byteLength ? Buffer.from(body) : undefined)
+  if (response.body) await pipeline(Readable.fromWeb(response.body as import('node:stream/web').ReadableStream<Uint8Array>), res)
+  else res.end()
 }

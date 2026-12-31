@@ -1,6 +1,6 @@
 import { Cpu, Lightning, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { deleteBackend, listBackends, testBackend, type Backend } from './hostClient'
+import { deleteBackend, getModelRegistry, listBackends, testBackend, type Backend, type ModelRegistryEntry, type ModelRegistrySnapshot } from './hostClient'
 import { CLOUD_PRESETS, EMPTY_FORM, KIND_META, MUSE_PRESET, TTS_PRESETS, isPoolBackend, summaryOf, toForm, type BackendForm, type Toast } from './backendMeta'
 import { BackendFormModal } from './BackendFormModal'
 
@@ -10,6 +10,7 @@ import { BackendFormModal } from './BackendFormModal'
  */
 export function BackendManager({ onToast }: { onToast: Toast }) {
   const [backends, setBackends] = useState<Backend[]>([])
+  const [registry, setRegistry] = useState<ModelRegistrySnapshot | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [hostReachable, setHostReachable] = useState(true)
   const [editing, setEditing] = useState<BackendForm | null>(null)
@@ -19,8 +20,9 @@ export function BackendManager({ onToast }: { onToast: Toast }) {
 
   const reload = async () => {
     try {
-      const list = await listBackends()
+      const [list, snapshot] = await Promise.all([listBackends(), getModelRegistry().catch(() => null)])
       setBackends(list)
+      setRegistry(snapshot)
       setHostReachable(true)
     } catch {
       setHostReachable(false)
@@ -143,10 +145,26 @@ export function BackendManager({ onToast }: { onToast: Toast }) {
   const ttsBackends = backends.filter((b) => b.kind === 'tts')
   const museBackends = backends.filter((b) => b.kind === 'muse2api')
 
+  const capabilityTags = (entry?: ModelRegistryEntry): Array<{ label: string; title?: string }> => {
+    if (!entry) return []
+    const caps = entry.capabilities
+    const tags: Array<{ label: string; title?: string }> = []
+    if (caps.textChat) tags.push({ label: '文字', title: caps.textVision ? '支持多模态图片输入' : undefined })
+    if (caps.imageGeneration) tags.push({ label: '图片' })
+    if (caps.imageReference) tags.push({ label: '参考图', title: entry.referenceCapability?.reason })
+    if (caps.tts) tags.push({ label: '语音' })
+    if (caps.videoGeneration) tags.push({ label: '视频' })
+    if (caps.remote) tags.push({ label: '远程' })
+    if (caps.local) tags.push({ label: '本地' })
+    if (!entry.configured) tags.push({ label: '待配置', title: `缺少：${entry.missing.join('、')}` })
+    return tags
+  }
+
   const renderBackendRow = (backend: Backend) => {
     const meta = KIND_META[backend.kind]
     const Icon = meta.icon
     const testable = backend.kind === 'comfyui' || backend.kind === 'llm-image' || backend.kind === 'llm-text' || backend.kind === 'tts' || backend.kind === 'muse2api'
+    const entry = registry?.entries.find((item) => item.backendId === backend.id)
     return (
       <li key={backend.id} className="pa-backend-row">
         <div className="pa-backend-row__icon"><Icon aria-hidden="true" size={20} /></div>
@@ -157,6 +175,15 @@ export function BackendManager({ onToast }: { onToast: Toast }) {
             {isPoolBackend(backend) && (
               <span className="pa-backend-row__tag pa-backend-row__tag--pool" title="ChatGPT2API 号池本地接口">号池</span>
             )}
+            {capabilityTags(entry).map((tag) => (
+              <span
+                key={tag.label}
+                className={`pa-backend-row__tag${tag.label === '待配置' ? ' pa-backend-row__tag--pool' : ''}`}
+                title={tag.title}
+              >
+                {tag.label}
+              </span>
+            ))}
           </div>
           <div className="pa-backend-row__summary">{summaryOf(backend)}</div>
         </div>

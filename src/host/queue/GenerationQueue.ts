@@ -72,14 +72,14 @@ export class GenerationQueue {
     return recovered
   }
 
-  stop(): void {
+  stop(interruptedAlreadyPaused = false): void {
     if (!this.started) return
     this.started = false
     if (this.timer) clearTimeout(this.timer)
     this.timer = null
     // Keep controllers until execution settles, so stop/start cannot overlap attempts.
     for (const [taskId, controller] of this.controllers) {
-      this.tasks.requeueRunning(taskId)
+      if (!interruptedAlreadyPaused) this.tasks.requeueRunning(taskId)
       controller.abort()
     }
   }

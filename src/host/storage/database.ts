@@ -18,8 +18,10 @@ const DatabaseCtor = loadBetterSqlite3() as typeof Database
 
 export interface StorageOptions {
   dataRoot?: string
+  paths?: StoragePaths
   /** 首次建库时是否写入内置模板与灵感（默认 true，幂等）。单元测试可传 false 隔离。 */
   seedBuiltin?: boolean
+  checkOnOpen?: boolean
 }
 
 export class PaipiangeDatabase {
@@ -32,13 +34,16 @@ export class PaipiangeDatabase {
   }
 
   static async open(options: StorageOptions = {}) {
-    const paths = resolveStoragePaths(options.dataRoot)
+    const paths = options.paths ?? resolveStoragePaths(options.dataRoot)
     ensureStorageDirectories(paths)
     const existed = existsSync(paths.database)
     const db = new DatabaseCtor(paths.database)
 
     try {
       db.pragma('foreign_keys = ON')
+      if (existed && options.checkOnOpen && db.pragma('quick_check(1)', { simple: true }) !== 'ok') {
+        throw new Error('Workspace integrity check failed')
+      }
       db.pragma('journal_mode = WAL')
       db.pragma('busy_timeout = 5000')
       const currentVersion = getSchemaVersion(db)

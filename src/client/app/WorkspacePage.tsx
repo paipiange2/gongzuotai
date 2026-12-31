@@ -11,6 +11,7 @@ import { AnalyticsPage } from './AnalyticsPage'
 import { BackendManager } from './BackendManager'
 import { OpenMontageSettingsPanel } from './videoStudio/OpenMontageSettingsPanel'
 import { BackupSettings } from './BackupSettings'
+import { DesktopBackupSettings } from './DesktopBackupSettings'
 import { ThemeSettings } from './ThemeSettings'
 import { HomeCarouselSettings } from './HomeCarouselSettings'
 import { TemplateManager } from './TemplateManager'
@@ -144,7 +145,7 @@ export function WorkspacePage({ page, creations, storageSource, onNavigate, onOp
           <WechatSettings onToast={onToast} />
           <HotSpotSettings onToast={onToast} />
           <HomeCarouselSettings onToast={onToast} />
-          <BackupSettings onToast={onToast} />
+          {window.location.protocol === 'app:' ? <DesktopBackupSettings onToast={onToast} /> : <BackupSettings onToast={onToast} />}
           <ThemeSettings theme={theme} onThemeChange={onThemeChange} />
           <TemplateManager onToast={onToast} />
           <UpdateCheck onToast={onToast} />

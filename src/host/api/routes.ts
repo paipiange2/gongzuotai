@@ -32,12 +32,14 @@ import { registerDiehaoRoutes } from './routes/diehao'
 import { registerOpenMontageRoutes } from './routes/openmontage'
 import { registerCatalogRoutes } from './routes/catalogs'
 import { registerEcomRoutes } from './routes/ecom'
+import { registerProjectRoutes } from './routes/projects'
 import type { ApiDeps, RegisterRoute } from './routes/shared'
 
 export type { ApiDeps, RegisterRoute } from './routes/shared'
 
 export function registerApiRoutes(deps: ApiDeps, register: RegisterRoute) {
   registerCreationRoutes(deps, register)
+  registerProjectRoutes(deps, register)
   registerGenerationRoutes(deps, register)
   registerAssetRoutes(deps, register)
   registerContentRoutes(deps, register)
@@ -49,7 +51,7 @@ export function registerApiRoutes(deps: ApiDeps, register: RegisterRoute) {
   registerHotSpotRoutes(deps, register)
   registerInspirationSaveRoutes(deps, register)
   registerMuseRoutes(deps, register)
-  if (deps.diehao) registerDiehaoRoutes(deps.diehao, register)
+  if (deps.diehao) registerDiehaoRoutes(deps.diehao, register, deps.localVideoOnly)
   registerOpenMontageRoutes(deps, register)
   registerCatalogRoutes(deps, register)
   registerEcomRoutes(deps, register)

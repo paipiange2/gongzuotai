@@ -1,0 +1,9 @@
+{
+  "name": "paipiange-desktop-build",
+  "version": "0.5.5",
+  "private": true,
+  "devDependencies": {
+    "electron": "44.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,23 @@
+拍片哥工作台 —— 随包 FFmpeg 对应源码说明（GPLv3）
+============================================================
+
+随安装包分发的二进制文件：
+- resources/bin/ffmpeg.exe
+- resources/bin/ffprobe.exe
+
+构建来源：
+- 名称：FFmpeg 7.1-full_build-www.gyan.dev（Windows 64-bit static build）
+- 许可证：GNU General Public License v3（GPL-3.0-or-later）
+- 上游对应源码：https://github.com/FFmpeg/FFmpeg/tree/b08d7969c5
+  （具体 commit 与完整构建配置见同目录 README.txt / VERSION.txt）
+- 构建提供方：https://www.gyan.dev/ffmpeg/builds/
+
+许可证与声明：
+- 同目录 LICENSE-ffmpeg.txt 为 GNU GPL v3 许可证全文。
+- 同目录 README.txt 与 VERSION.txt 记录构建提供方、版本、外部库与配置信息。
+- 本程序调用 FFmpeg/FFprobe 作为独立可执行文件完成本地音视频合成，未修改 FFmpeg 源码。
+
+GPLv3 再分发说明：
+- 任何对外分发本安装包的渠道，应同时提供或按 GPLv3 第 6 条作出有效书面要约，向接收者提供上述对应版本的完整源码及构建脚本。
+- 上游源码可从上述 FFmpeg 仓库获取；如发布渠道未随附源码包，发布方须在交付说明中提供可履行的源码获取方式。
+- 本说明不替代发布方的许可证合规复核；正式公开发布前应由发布方确认源码提供方式并补齐第三方许可声明。

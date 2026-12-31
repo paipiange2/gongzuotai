@@ -1,6 +1,5 @@
 import {
   ArrowLeft,
-  ArrowSquareOut,
   Copy,
   DownloadSimple,
   Fire,
@@ -24,9 +23,7 @@ import { GroupedModelPicker, backendToGroup, decodePick, type ModelGroup } from 
 import { extractImageFilesFromClipboard, readImageAsDataUrl } from './pasteImages'
 import { SectionHeading, studioLabels, type ToastState } from './primitives'
 import { storedTaskOrigin } from './taskResume'
-
-/** 视频生成已下线，推荐跳转的 Merziller 开源视频工作台。 */
-const VIDEO_REDIRECT_URL = 'https://github.com/Merziller/dsh-video-workbench'
+import { normalizeBasicVideoStyle } from './desktopBasicVideo'
 
 export function StudioPage({ studio, initialCreation, resumeTask = null, initialPrompt, onResumeConsumed, onBack, onSave, onToast, onOpenSettings }: {
   studio: Exclude<StudioId, 'graphic' | 'storybook' | 'comic' | 'gzh' | 'muse' | 'ecom'>
@@ -57,6 +54,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
   const abortRef = useRef<AbortController | null>(null)
   const clientRequestIdRef = useRef<string | null>(null)
   const handledResumeTaskRef = useRef<string | null>(null)
+  const desktop = typeof window !== 'undefined' && window.location.protocol === 'app:'
   const isVideo = studio === 'video'
   const isImage = studio === 'image'
   const isText = !isVideo && !isImage
@@ -79,7 +77,6 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
   const [videoProgress, setVideoProgress] = useState<{ stage: string; text: string }>({ stage: 'idle', text: '' })
   const [videoResultId, setVideoResultId] = useState<string | null>(null)
   const [videoUsedFallback, setVideoUsedFallback] = useState(false)
-  const [showVideoRedirect, setShowVideoRedirect] = useState(false)
 
   useEffect(() => {
     if (!resumeTask || isImage || handledResumeTaskRef.current === resumeTask.id) return
@@ -97,7 +94,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
       if (state.videoAspect === '16:9' || state.videoAspect === '9:16' || state.videoAspect === '1:1') setVideoAspect(state.videoAspect)
       if (Number.isFinite(Number(state.videoDuration))) setVideoDuration(Number(state.videoDuration))
       if (Number.isFinite(Number(state.videoFps))) setVideoFps(Number(state.videoFps))
-      if (state.videoEngine === 'llm' || state.videoEngine === 'comfyui' || state.videoEngine === 'remotion' || state.videoEngine === 'muse2api') setVideoEngine(state.videoEngine)
+      if (state.videoEngine === 'llm' || state.videoEngine === 'comfyui' || (!desktop && (state.videoEngine === 'remotion' || state.videoEngine === 'muse2api'))) setVideoEngine(state.videoEngine)
       if (typeof state.videoBackendId === 'string') setVideoBackendId(state.videoBackendId)
       if (typeof state.videoStyleId === 'string') setVideoStyleId(state.videoStyleId)
       if (typeof state.videoMultiScene === 'boolean') setVideoMultiScene(state.videoMultiScene)
@@ -108,7 +105,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
       }
     }
     onResumeConsumed?.()
-  }, [isImage, onResumeConsumed, resumeTask, studio])
+  }, [desktop, isImage, onResumeConsumed, resumeTask, studio])
 
   const handlePasteReference = async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const files = extractImageFilesFromClipboard(event.clipboardData)
@@ -142,8 +139,9 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
         setTitle(cached.title)
         setTopic(cached.topic)
         setContent(cached.content)
-        setStyle(cached.style)
-        setRequirement(cached.requirement)
+        const restoredStyle = studio === 'video' ? normalizeBasicVideoStyle(cached.style) : { style: cached.style, styleNote: '' }
+        setStyle(restoredStyle.style)
+        setRequirement([cached.requirement, restoredStyle.styleNote].filter(Boolean).join(' '))
         setTags(cached.tags)
         if (cached.videoStyleId) setVideoStyleId(cached.videoStyleId)
         setVideoMultiScene(cached.videoMultiScene === true)
@@ -251,7 +249,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
 
   const runGenerate = async () => {
     if (isVideo) {
-      setShowVideoRedirect(true)
+      await submitVideo()
       return
     }
     if (!topic.trim()) {
@@ -276,7 +274,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
     setContent('')
     try {
       const queued = await enqueueTextGeneration({
-          provider: currentTextBackend?.text?.provider ?? '',
+          provider: desktop && videoEngine === 'llm' ? currentTextBackend?.id ?? '' : currentTextBackend?.text?.provider ?? '',
           model: textModelId || (currentTextBackend?.text?.model ?? ''),
           baseUrl: currentTextBackend?.text?.baseUrl ?? '',
           apiKey: currentTextBackend?.text?.apiKey ?? '',
@@ -421,6 +419,14 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
       if (clientRequestIdRef.current) void cancelTask({ clientRequestId: clientRequestIdRef.current }).catch(() => undefined)
       return
     }
+    if (!topic.trim()) {
+      onToast('请先填写创作主题', 'warning')
+      return
+    }
+    if (videoEngine === 'llm' && !currentTextBackend) {
+      onToast('请先选择文字模型，或到设置中心添加文字后端', 'warning')
+      return
+    }
     const controller = new AbortController()
     abortRef.current = controller
     const clientRequestId = crypto.randomUUID()
@@ -445,11 +451,11 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
           aspectRatio: videoAspect,
           durationSec: videoDuration,
           fps: videoFps,
-          provider: currentTextBackend?.text?.provider ?? '',
+          provider: desktop && videoEngine === 'llm' ? currentTextBackend?.id ?? '' : currentTextBackend?.text?.provider ?? '',
           // 视频引擎与文字模型无关：Muse/ComfyUI 由后端配置决定模型，服务端自动回退；仅 LLM 引擎用文字模型名。
           model: (isComfy || isMuse) ? undefined : (textModelId || (currentTextBackend?.text?.model ?? '')),
           engine: videoEngine,
-          backendId: (isComfy || isMuse) ? (videoBackendId || undefined) : undefined,
+          backendId: (isComfy || isMuse) ? (videoBackendId || undefined) : desktop ? currentTextBackend?.id : undefined,
           remotionStyle: isRemotion ? (videoStyleId || style || 'tech') : undefined,
           remotionQuality: isRemotion ? '1080p' : undefined,
           origin: {
@@ -531,15 +537,6 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
       onToast('内容已复制到剪贴板', 'success')
     } catch {
       onToast('复制失败，请手动选择内容', 'warning')
-    }
-  }
-
-  const copyRedirectUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(VIDEO_REDIRECT_URL)
-      onToast('链接已复制到剪贴板', 'success')
-    } catch {
-      onToast('复制失败，请手动复制链接', 'warning')
     }
   }
 
@@ -699,7 +696,7 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
                 setVideoEngine(next)
                 if (next === 'comfyui' && !comfyBackends.some((b) => b.id === videoBackendId)) setVideoBackendId(comfyBackends[0]?.id ?? '')
                 if (next === 'muse2api' && !museVideoBackends.some((b) => b.id === videoBackendId)) setVideoBackendId(museVideoBackends[0]?.id ?? '')
-              }}><option value="remotion">Remotion 双引擎（3D + 节拍卡点）</option><option value="llm">模型写动画（LLM → 逐帧渲染）</option><option value="comfyui">ComfyUI 出帧（本机/远程模型）</option><option value="muse2api">Muse2API 远程（图生/文生视频）</option></select></label>
+              }}><option value="remotion" disabled={desktop}>{desktop ? 'Remotion（待接入）' : 'Remotion 双引擎（3D + 节拍卡点）'}</option><option value="llm">模型写动画（LLM → 逐帧渲染）</option><option value="comfyui">ComfyUI 出帧（本机/远程模型）</option><option value="muse2api" disabled={desktop}>{desktop ? 'Muse2API（仅保留历史成片）' : 'Muse2API 远程（图生/文生视频）'}</option></select></label>
               {videoEngine === 'comfyui' && (
                 <label className="pa-field"><span>ComfyUI 后端</span><select value={videoBackendId} onChange={(event) => setVideoBackendId(event.target.value)}>
                   {comfyBackends.length === 0 && <option value="">（未配置，去「设置中心 → 后端管理」添加 ComfyUI）</option>}
@@ -745,9 +742,9 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
               )}
               {videoEngine === 'llm' && videoMultiScene && (
                 <>
-                  <label className="pa-field"><span>旁白音色</span><select value={videoVoice} onChange={(event) => setVideoVoice(event.target.value)}>
+                  <label className="pa-field"><span>旁白音色</span><select value={videoVoice} onChange={(event) => setVideoVoice(event.target.value)} disabled={desktop}>
                     {VIDEO_VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
-                  </select><small>由导演脚本的旁白文案合成语音（edge-tts，需联网）</small></label>
+                  </select><small>{desktop ? '独立版优先使用 Windows 本机系统语音离线合成，并生成 SRT 字幕' : '由导演脚本的旁白文案合成语音（edge-tts，需联网）'}</small></label>
                   <label className="pa-toggle-row">
                     <input type="checkbox" checked={videoMusic} onChange={(event) => setVideoMusic(event.target.checked)} />
                     <span><strong>背景配乐</strong><small>程序化合成氛围配乐，旁白出现时自动压低（本机离线）</small></span>
@@ -763,14 +760,14 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
           )}
           <label className="pa-field"><span>补充要求</span><input value={requirement} onChange={(event) => setRequirement(event.target.value)} placeholder={isVideo ? '画面内容、镜头风格等（可选）' : '目标受众、篇幅、结构或画面比例'} /></label>
           <label className="pa-field"><span>标签</span><input value={tags.join(', ')} onChange={(event) => setTags(event.target.value.split(/[,，、\s]+/).map((t) => t.trim()).filter(Boolean))} placeholder="用逗号或空格分隔，如：品牌故事, 春日" /></label>
-          <button type="submit" className="pa-primary-button pa-studio-submit" disabled={generating}>
-            <Sparkle aria-hidden="true" size={18} weight="fill" />{isVideo ? '使用 Merziller 视频工具' : '开始生成'}
+          <button type="submit" className="pa-primary-button pa-studio-submit" disabled={generating && !isVideo}>
+            <Sparkle aria-hidden="true" size={18} weight="fill" />{generating ? '停止生成' : isVideo ? '开始生成视频' : '开始生成'}
           </button>
           <div className="pa-studio-save-row">
             <button type="button" className="pa-secondary-button" disabled={isVideo} onClick={() => save('draft')}><FloppyDisk aria-hidden="true" size={17} />保存草稿</button>
             <button type="button" className="pa-secondary-button" disabled={isVideo} onClick={() => save('queued')}><PaperPlaneTilt aria-hidden="true" size={17} />加入待发布</button>
           </div>
-          {isVideo && <p className="pa-form-notice">旧版单页视频入口已停用；需要完整分阶段本地出片请使用左侧栏「AI 视频工坊」，或点击上方按钮了解 Merziller 视频工具。</p>}
+          {isVideo && <p className="pa-form-notice">视频在独立版本机出片：模型编写动画或 ComfyUI 出帧，再由内置 FFmpeg 合成；不调用付费文生视频服务。</p>}
         </form>
         <section className="pa-panel pa-studio-canvas">
           <div className="pa-studio-canvas__toolbar">
@@ -835,25 +832,6 @@ export function StudioPage({ studio, initialCreation, resumeTask = null, initial
           )}
         </section>
       </div>
-      )}
-      {showVideoRedirect && (
-        <div className="pa-modal-backdrop" onClick={() => setShowVideoRedirect(false)}>
-          <div className="pa-modal pa-video-redirect" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="视频生成说明">
-            <div className="pa-modal__head">
-              <h3>视频生成说明</h3>
-              <button type="button" className="pa-icon-button" aria-label="关闭" onClick={() => setShowVideoRedirect(false)}><X aria-hidden="true" size={18} /></button>
-            </div>
-            <div className="pa-modal__body">
-              <p className="pa-video-redirect__lead">直接用 Merziller 大佬的视频：</p>
-              <a className="pa-video-redirect__link" href={VIDEO_REDIRECT_URL} target="_blank" rel="noreferrer">{VIDEO_REDIRECT_URL}</a>
-              <p className="pa-form-notice">本工作台不再内置 AI 视频生成，推荐使用原作者 Merziller 的开源视频工作台。</p>
-            </div>
-            <div className="pa-modal__footer">
-              <a className="pa-primary-button" href={VIDEO_REDIRECT_URL} target="_blank" rel="noreferrer"><ArrowSquareOut aria-hidden="true" size={17} />打开</a>
-              <button type="button" className="pa-secondary-button" onClick={() => void copyRedirectUrl()}><Copy aria-hidden="true" size={17} />复制链接</button>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   )

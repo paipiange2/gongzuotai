@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
+import { scrub, scrubText } from './secretScrub'
 
 const STORYBOOK_QUEUE_LIMIT = `
   AND (COALESCE(json_extract(input_json, '$.origin.kind'), '') != 'storybook'
@@ -98,7 +99,7 @@ export class TaskRepository {
       modelId: input.modelId ?? null,
       errorCode: null,
       errorMessage: null,
-      input: input.input ?? {},
+      input: scrub(input.input ?? {}),
       result: {},
       priority: 0,
       attempt: 0,
@@ -147,14 +148,14 @@ export class TaskRepository {
       modelId: input.modelId ?? null,
       errorCode: null,
       errorMessage: null,
-      input: input.input ?? {},
+      input: scrub(input.input ?? {}),
       result: {},
       priority: clampInteger(input.priority ?? 0, -100, 100),
       attempt: 0,
       retryCount: 0,
       maxAttempts: clampInteger(input.maxAttempts ?? 3, 1, 10),
       availableAt: input.availableAt ?? now,
-      queuePayload: input.queuePayload,
+      queuePayload: scrub(input.queuePayload),
       heartbeatAt: null,
       startedAt: null,
       finishedAt: null,
@@ -221,7 +222,7 @@ export class TaskRepository {
         heartbeat_at = @now,
         finished_at = @now
       WHERE id = @id AND status = 'running'
-    `).run({ id, resultJson: JSON.stringify(result ?? {}), modelId: modelId ?? null, now })
+    `).run({ id, resultJson: JSON.stringify(scrub(result ?? {})), modelId: modelId ?? null, now })
     return run.changes === 1
   }
 
@@ -236,7 +237,7 @@ export class TaskRepository {
         result_json = @resultJson,
         finished_at = @now
       WHERE id = @id AND status = 'running'
-    `).run({ id, errorCode, errorMessage, resultJson: JSON.stringify(result ?? {}), now })
+    `).run({ id, errorCode, errorMessage: scrubText(errorMessage), resultJson: JSON.stringify(scrub(result ?? {})), now })
     return run.changes === 1
   }
 
@@ -249,14 +250,14 @@ export class TaskRepository {
         error_message = @message,
         finished_at = @now
       WHERE id = @id AND status IN ('queued', 'running', 'paused')
-    `).run({ id, message, now })
+    `).run({ id, message: scrubText(message), now })
     return run.changes === 1
   }
 
   updateProgress(id: string, patch: Record<string, unknown>): boolean {
     const task = this.getById(id)
     if (!task || task.status !== 'running') return false
-    const result = { ...task.result, ...patch }
+    const result = scrub({ ...task.result, ...patch })
     return this.db.prepare(`
       UPDATE tasks SET result_json = @resultJson, heartbeat_at = @now
       WHERE id = @id AND status = 'running'
@@ -309,8 +310,8 @@ export class TaskRepository {
         `).run({
           id,
           errorCode,
-          errorMessage,
-          resultJson: JSON.stringify(result ?? {}),
+          errorMessage: scrubText(errorMessage),
+          resultJson: JSON.stringify(scrub(result ?? {})),
           availableAt: new Date(now + Math.max(0, retryDelayMs)).toISOString(),
         })
         return 'queued'
@@ -368,6 +369,23 @@ export class TaskRepository {
     `).run({ now }).changes
     const failed = this.interruptRunning()
     return { requeued, failed }
+  }
+
+  pauseInterrupted(): { paused: number; failed: number } {
+    return this.db.transaction(() => {
+      const paused = this.db.prepare(`UPDATE tasks SET status = 'paused', heartbeat_at = NULL,
+        error_code = 'interrupted', error_message = '上次执行已中断。请核对已有结果和服务端状态，再手动继续。'
+        WHERE status = 'running' AND queue_payload_json IS NOT NULL`).run().changes
+      return { paused, failed: this.interruptRunning() }
+    })()
+  }
+
+  unfinishedCounts(): { queued: number; running: number; paused: number } {
+    const counts = { queued: 0, running: 0, paused: 0 }
+    const rows = this.db.prepare(`SELECT status, COUNT(*) AS total FROM tasks
+      WHERE status IN ('queued', 'running', 'paused') GROUP BY status`).all() as Array<{ status: keyof typeof counts; total: number }>
+    for (const { status, total } of rows) counts[status] = total
+    return counts
   }
 
   requeueRunning(id: string, message = '工作器停止，任务已回到队列'): boolean {

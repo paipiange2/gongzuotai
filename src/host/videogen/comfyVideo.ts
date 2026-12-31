@@ -11,6 +11,7 @@
  * 后续接入 wan2.1 等真视频模型时只需替换 buildWorkflow。
  */
 
+import { scrubText } from '../storage/secretScrub'
 import type { ComfyUiConfig } from '../imagegen/types'
 
 export interface ComfyVideoRequest {
@@ -85,10 +86,10 @@ export class ComfyVideoGenerator {
     })
     if (!response.ok) {
       const body = await response.text().catch(() => '')
-      throw new Error(`ComfyUI /prompt error ${response.status}: ${body.slice(0, 200)}`)
+      throw new Error(`ComfyUI /prompt error ${response.status}: ${scrubText(body).slice(0, 200)}`)
     }
     const json = (await response.json()) as { prompt_id?: string; error?: unknown }
-    if (json.error) throw new Error(`ComfyUI rejected workflow: ${JSON.stringify(json.error).slice(0, 200)}`)
+    if (json.error) throw new Error(`ComfyUI rejected workflow: ${scrubText(JSON.stringify(json.error)).slice(0, 200)}`)
     if (!json.prompt_id) throw new Error('ComfyUI /prompt 未返回 prompt_id')
     return json.prompt_id
   }
@@ -108,7 +109,7 @@ export class ComfyVideoGenerator {
           const messages = (status as { messages?: Array<[string, { exception_message?: string }]> }).messages ?? []
           const err = messages.find((m) => m[0] === 'execution_error')
           const detail = err?.[1]?.exception_message ?? 'unknown error'
-          throw new Error(`ComfyUI 生成失败: ${detail.slice(0, 300)}`)
+          throw new Error(`ComfyUI 生成失败: ${scrubText(detail).slice(0, 300)}`)
         }
       }
       await sleep(2000)

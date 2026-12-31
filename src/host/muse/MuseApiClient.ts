@@ -4,6 +4,7 @@
  * error normalization and retry policy. Never treats HTTP 202 as an error.
  */
 
+import { scrubText } from '../storage/secretScrub'
 import { MuseApiError, MuseProtocolError, normalizeRemoteStatus, type MuseModelInfo, type MuseSubmitOutcome } from './types'
 
 const DEFAULT_TIMEOUT_MS = 30_000
@@ -359,7 +360,7 @@ async function readErrorDetail(response: Response): Promise<string> {
     const text = await response.text()
     if (!text) return ''
     const parsed = JSON.parse(text) as { detail?: unknown; message?: unknown; error?: unknown }
-    return String(parsed.detail ?? parsed.message ?? parsed.error ?? '').slice(0, 200)
+    return scrubText(String(parsed.detail ?? parsed.message ?? parsed.error ?? '')).slice(0, 200)
   } catch {
     return ''
   }

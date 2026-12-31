@@ -1,13 +1,8 @@
+import { ModelCallError, modelFetchError, modelHttpError } from './modelErrors'
 import type { LlmService, StreamChunk } from './types'
 
 /** Upper bound for a single text-generation round-trip before giving up. */
 const TEXT_GEN_TIMEOUT_MS = 180_000
-
-/** Combine the caller's abort signal with a hard timeout. */
-function withTimeout(signal: AbortSignal | undefined, ms: number): AbortSignal {
-  const timeout = AbortSignal.timeout(ms)
-  return signal ? AbortSignal.any([signal, timeout]) : timeout
-}
 
 /** Client-facing request body for the text-gen endpoint. */
 export interface TextGenRequest {
@@ -287,6 +282,8 @@ export async function generateTextWithPromptDirect(
 ): Promise<TextGenResult> {
   const base = config.baseUrl.trim().replace(/\/+$/, '')
   const url = `${base}/chat/completions`
+  const timeoutSignal = AbortSignal.timeout(TEXT_GEN_TIMEOUT_MS)
+  const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal
   let response: Response
   try {
     response = await fetch(url, {
@@ -303,15 +300,14 @@ export async function generateTextWithPromptDirect(
         ],
         stream: false,
       }),
-      signal: withTimeout(options.signal, TEXT_GEN_TIMEOUT_MS),
+      signal,
     })
   } catch (cause) {
-    if (options.signal?.aborted) throw new Error('已取消')
-    throw new Error(`无法连接文字 API：${cause instanceof Error ? cause.message : String(cause)}`)
+    throw modelFetchError(cause, options.signal, timeoutSignal)
   }
   if (!response.ok) {
     const detail = await response.text().catch(() => '')
-    throw new Error(`文字 API 返回 HTTP ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`)
+    throw modelHttpError(response.status, detail, response.headers.get('retry-after'))
   }
   // 有些网关在 baseUrl 配错时返回 200 + HTML 页面而非 JSON；这里捕获
   // JSON 解析失败并给出可读的错误，避免把底层的 "Unexpected token '<'" 透传。
@@ -352,6 +348,8 @@ export async function generateTextDirect(
   const base = config.baseUrl.trim().replace(/\/+$/, '')
   const url = `${base}/chat/completions`
   const started = Date.now()
+  const timeoutSignal = AbortSignal.timeout(TEXT_GEN_TIMEOUT_MS)
+  const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal
 
   let response: Response
   try {
@@ -369,18 +367,17 @@ export async function generateTextDirect(
         ],
         stream: true,
       }),
-      signal: withTimeout(options.signal, TEXT_GEN_TIMEOUT_MS),
+      signal,
     })
   } catch (cause) {
-    if (options.signal?.aborted) throw new Error('已取消生成')
-    throw new Error(`无法连接文字 API：${cause instanceof Error ? cause.message : String(cause)}`)
+    throw modelFetchError(cause, options.signal, timeoutSignal)
   }
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '')
-    throw new Error(`文字 API 返回 HTTP ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`)
+    throw modelHttpError(response.status, detail, response.headers.get('retry-after'))
   }
-  if (!response.body) throw new Error('文字 API 未返回响应流')
+  if (!response.body) throw new ModelCallError('invalid_response', '文字 API 未返回响应流', { retryable: false })
 
   // Parse the SSE stream, folding `choices[].delta.content` into the result.
   const reader = response.body.getReader()

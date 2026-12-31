@@ -166,18 +166,29 @@ function locateEdgeTts(): EdgeTtsBin | null {
   return null
 }
 
-function runCommand(cmd: string, args: string[], timeoutMs: number): Promise<{ code: number; stderr: string }> {
+function runCommand(cmd: string, args: string[], timeoutMs: number, signal?: AbortSignal): Promise<{ code: number; stderr: string }> {
   return new Promise((resolve, reject) => {
     let stderr = ''
     let settled = false
-    const proc = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'], shell: false })
+    const proc = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'], shell: false, windowsHide: true })
+    const onAbort = () => {
+      if (!settled) {
+        settled = true
+        clearTimeout(timer)
+        try { proc.kill() } catch { /* ignore */ }
+        reject(new Error('TTS 合成已取消'))
+      }
+    }
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true
+        signal?.removeEventListener('abort', onAbort)
         try { proc.kill() } catch { /* ignore */ }
         reject(new Error(`TTS 合成超时（${timeoutMs}ms）`))
       }
     }, timeoutMs)
+    if (signal?.aborted) { onAbort(); return }
+    signal?.addEventListener('abort', onAbort, { once: true })
     proc.stderr.on('data', (d) => {
       stderr += String(d)
       if (stderr.length > 4000) stderr = stderr.slice(-4000)
@@ -186,6 +197,7 @@ function runCommand(cmd: string, args: string[], timeoutMs: number): Promise<{ c
       if (!settled) {
         settled = true
         clearTimeout(timer)
+        signal?.removeEventListener('abort', onAbort)
         reject(err)
       }
     })
@@ -193,6 +205,7 @@ function runCommand(cmd: string, args: string[], timeoutMs: number): Promise<{ c
       if (!settled) {
         settled = true
         clearTimeout(timer)
+        signal?.removeEventListener('abort', onAbort)
         resolve({ code: code ?? -1, stderr })
       }
     })
@@ -207,11 +220,51 @@ function runCommand(cmd: string, args: string[], timeoutMs: number): Promise<{ c
  * @param proxy 代理地址（如 http://127.0.0.1:7890），为空则直连
  * @returns 合成结果；失败返回 null（调用方降级）
  */
-async function synthesizeOne(
+function srtTime(seconds: number) {
+  const total = Math.max(0, Math.round(seconds * 1000))
+  const ms = total % 1000
+  const s = Math.floor(total / 1000) % 60
+  const m = Math.floor(total / 60000) % 60
+  const h = Math.floor(total / 3600000)
+  const pad = (n: number, size = 2) => String(n).padStart(size, '0')
+  return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`
+}
+
+/** 离线 Windows System.Speech 旁白（无需 Python / 网络），输出 WAV + 与时长匹配的 SRT。 */
+async function synthesizeLocalSapi(text: string, outBase: string, signal?: AbortSignal): Promise<TtsClip | null> {
+  if (process.platform !== 'win32') return null
+  try {
+    const { WindowsSapiTtsProvider } = await import('../storybook/StorybookNarrationService')
+    const provider = new WindowsSapiTtsProvider()
+    const voices = await provider.listVoices()
+    const voice = voices.find((item) => item.language === 'zh-CN') ?? voices.find((item) => item.language === 'en-US')
+    if (!voice) return null
+    const result = await provider.synthesize({
+      text,
+      language: voice.language,
+      voiceId: voice.id,
+      rate: 1,
+      ...(signal ? { signal } : {}),
+    })
+    const audioPath = outBase + '.wav'
+    const srtPath = outBase + '.srt'
+    writeFileSync(audioPath, result.data)
+    const durationSec = result.durationMs / 1000
+    writeFileSync(srtPath, `1\n${srtTime(0)} --> ${srtTime(durationSec)}\n${text.trim()}\n`, 'utf8')
+    return { audioPath, durationSec, srtPath }
+  } catch (cause) {
+    if (signal?.aborted) throw cause
+    console.warn(`[tts] 本地语音合成失败: ${(cause as Error).message}`)
+    return null
+  }
+}
+
+async function synthesizeWithEdge(
   text: string,
   outBase: string,
   voice: string,
   proxy?: string,
+  signal?: AbortSignal,
 ): Promise<TtsClip | null> {
   const bin = locateEdgeTts()
   if (!bin) return null
@@ -231,17 +284,43 @@ async function synthesizeOne(
   if (proxy) args.push('--proxy', proxy)
 
   try {
-    const { code, stderr } = await runCommand(bin.cmd, args, 60000)
+    const { code, stderr } = await runCommand(bin.cmd, args, 60000, signal)
     if (code !== 0 || !existsSync(mediaPath)) {
-      console.warn(`[tts] 合成失败(code=${code}): ${stderr.slice(-300)}`)
+      console.warn(`[tts] Edge TTS 合成失败(code=${code}): ${stderr.slice(-300)}`)
       return null
     }
     const durationSec = await probeDurationSec(mediaPath)
+    if (durationSec <= 0) return null
     return { audioPath: mediaPath, durationSec, srtPath: existsSync(srtPath) ? srtPath : undefined }
   } catch (cause) {
-    console.warn(`[tts] 合成异常: ${(cause as Error).message}`)
+    if (signal?.aborted) throw cause
+    console.warn(`[tts] Edge TTS 合成异常: ${(cause as Error).message}`)
     return null
   }
+}
+
+/**
+ * 合成一条旁白文案为音频 + srt。
+ * 独立版优先使用 Windows 本地离线语音；其他环境优先 Edge TTS，失败时回退本地语音。
+ */
+async function synthesizeOne(
+  text: string,
+  outBase: string,
+  voice: string,
+  proxy?: string,
+  signal?: AbortSignal,
+): Promise<TtsClip | null> {
+  if (!text.trim()) return null
+  if (process.env.PAIPIANGE_LOCAL_TTS === '1') {
+    const local = await synthesizeLocalSapi(text, outBase, signal)
+    if (local) return local
+    signal?.throwIfAborted()
+    return synthesizeWithEdge(text, outBase, voice, proxy, signal)
+  }
+  const edge = await synthesizeWithEdge(text, outBase, voice, proxy, signal)
+  if (edge) return edge
+  signal?.throwIfAborted()
+  return synthesizeLocalSapi(text, outBase, signal)
 }
 
 /** 用 ffprobe 读取音频时长（秒）。失败返回 0（不阻塞）。 */
@@ -280,6 +359,7 @@ export async function buildNarrationTrack(options: {
   proxy?: string
   voice?: string
   ffmpegPath?: string
+  signal?: AbortSignal
 }): Promise<string | null> {
   const { clips, sceneDurs, outDir } = options
   if (clips.length === 0 || clips.length !== sceneDurs.length) return null
@@ -289,8 +369,9 @@ export async function buildNarrationTrack(options: {
   const aligned: string[] = []
 
   for (let i = 0; i < clips.length; i++) {
+    options.signal?.throwIfAborted()
     const targetDur = Math.max(0.1, sceneDurs[i])
-    const alignedPath = join(outDir, `nar_${String(i).padStart(2, '0')}.mp3`)
+    const alignedPath = join(outDir, `nar_${String(i).padStart(2, '0')}.m4a`)
     // apad 补静音 + atrim 截断到目标时长；aac 重编码保证 concat 参数一致。
     const args = [
       '-y', '-i', clips[i].audioPath,
@@ -299,20 +380,21 @@ export async function buildNarrationTrack(options: {
       alignedPath,
     ]
     try {
-      await runCommand(ffmpeg, args, 30000)
+      await runCommand(ffmpeg, args, 30000, options.signal)
       aligned.push(alignedPath)
     } catch (cause) {
+      if (options.signal?.aborted) throw cause
       console.warn(`[tts] 第 ${i + 1} 幕音频对齐失败: ${(cause as Error).message}`)
       return null
     }
   }
 
   // concat 对齐后的音轨
-  const concatPath = join(outDir, 'narration_full.mp3')
+  const concatPath = join(outDir, 'narration_full.m4a')
   const listPath = concatPath + '.txt'
-  writeFileSync(listPath, aligned.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'), 'utf8')
+  writeFileSync(listPath, aligned.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'), 'utf8')
   try {
-    const { code, stderr } = await runCommand(ffmpeg, ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-c', 'copy', concatPath], 30000)
+    const { code, stderr } = await runCommand(ffmpeg, ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-c', 'copy', concatPath], 30000, options.signal)
     if (code !== 0 || !existsSync(concatPath)) {
       console.warn(`[tts] 音轨 concat 失败(code=${code}): ${stderr.slice(-300)}`)
       return null
@@ -338,6 +420,7 @@ export async function synthesizeNarrationTrack(options: {
   sceneDurs: number[]
   voice?: string
   proxy?: string
+  signal?: AbortSignal
 }): Promise<{ trackPath: string; srtPaths: string[] } | null> {
   const { narrations, sceneDurs, voice = DEFAULT_VOICE, proxy } = options
   if (narrations.length === 0 || narrations.every((n) => !n.trim())) return null
@@ -348,8 +431,10 @@ export async function synthesizeNarrationTrack(options: {
   const clips: { audioPath: string; durationSec: number }[] = []
   const srtPaths: string[] = []
   for (let i = 0; i < narrations.length; i++) {
-    const clip = await synthesizeOne(narrations[i], join(workDir, `scene_${String(i).padStart(2, '0')}`), voice, proxy)
+    options.signal?.throwIfAborted()
+    const clip = await synthesizeOne(narrations[i], join(workDir, `scene_${String(i).padStart(2, '0')}`), voice, proxy, options.signal)
     if (!clip) {
+      options.signal?.throwIfAborted()
       // 某一幕 TTS 失败 → 整条旁白降级（不做半截旁白，避免画面有音无字错位）。
       return null
     }
@@ -357,7 +442,7 @@ export async function synthesizeNarrationTrack(options: {
     if (clip.srtPath) srtPaths.push(clip.srtPath)
   }
 
-  const trackPath = await buildNarrationTrack({ clips, sceneDurs, outDir: workDir })
+  const trackPath = await buildNarrationTrack({ clips, sceneDurs, outDir: workDir, signal: options.signal })
   if (!trackPath) return null
   return { trackPath, srtPaths }
 }

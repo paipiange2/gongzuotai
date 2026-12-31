@@ -10,6 +10,7 @@ import { EmptyState, ScenicArt, SectionHeading, formatLocalTime, statusLabels, s
 import { Hero } from './chrome'
 import { HomeUpdateButton } from './UpdateCheck'
 import { HomeHotSpotWidget } from './hotspot/HomeHotSpotWidget'
+import { ProjectCenter } from './ProjectCenter'
 
 export function InspirationCard({ index, onShuffle, onCreate, onOpenInspiration, onOpenHotspot }: { index: number; onShuffle: () => void; onCreate: () => void; onOpenInspiration: () => void; onOpenHotspot: () => void }) {
   const item = inspirations[index]
@@ -179,6 +180,8 @@ export function HomePage({
             : <EmptyState title="还没有创作记录" description="完成并保存内容后，会在这里显示真实的本地记录。" action="开始创作" onAction={() => onOpenStudio('article')} />}
         </section>
       </div>
+
+      {window.location.protocol === 'app:' && <ProjectCenter creations={creations} onOpenCreation={onOpenCreation} onToast={onToast} />}
 
       <HomeHotSpotWidget onNavigate={() => onNavigate('hotspot')} />
 

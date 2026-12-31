@@ -16,7 +16,7 @@ npm 发行包（`package.json` 的 `files` 白名单）只包含：`lib/`、`loc
 | 依赖漏洞 | `pnpm audit` 与 `pnpm audit --prod` 均为 0 vulnerabilities | 升级 `vitest` 至 4.1.12，`pnpm.overrides` 固定 `ws@8.23.2`、`cross-spawn@7.1.2`、`semver@7.8.6`、`tar@8.1.9`；提交 `pnpm-lock.yaml` |
 | OpenMontage AGPL-3.0 | 仓库与 npm 包不含 AGPL 引擎/Bridge 源码 | 独立目录/独立进程/用户显式安装；对外分发引擎/Bridge 时按 AGPL 提供许可与对应源码 |
 | Remotion 特殊许可 | 非 OSI 许可；未在 npm tarball 内再分发 Remotion 源码 | `dependencies` 由包管理器从 npm 安装；已披露 Company License 触发条件与禁止转售条款 |
-| FFmpeg GPLv3 构建 | 不随包分发二进制 | 仅调用用户 PATH 中的外部 `ffmpeg`/`ffprobe` |
+| FFmpeg GPLv3 构建 | npm 包不随包分发二进制；Windows 独立安装包随附 GPLv3 构建 | Windows 包在 `resources/bin` 附带 `ffmpeg`/`ffprobe`，并在 `resources/ffmpeg-notices` 提供许可证、构建信息与 `SOURCE-OFFER.txt`；公开分发前须完成源码提供/书面要约与法务复核 |
 | HyperFrames | 可选外部运行时，当前不启用且不打包 | 后续启用或捆绑前重新审查 |
 | 字体 | OFL-1.1；npm 包不含 `.woff2` | 源码仓库保留字体与完整 `OFL.txt`/`LICENSES.md`；运行时下载字体时同时缓存并校验许可文件 SHA-256 |
 | 模型/音乐/供应商 | 不内置模型权重、音乐或付费素材 | 用户自行配置的模型/素材/API 由用户与服务商条款约束 |
@@ -101,7 +101,7 @@ npm 发行包（`package.json` 的 `files` 白名单）只包含：`lib/`、`loc
 
 | 组件 | 版本/许可证 | 使用方式 |
 | --- | --- | --- |
-| FFmpeg / FFprobe | 7.1-full_build，GPL/version3 构建（GPL-3.0-or-later） | 仅调用用户 PATH 中的外部可执行文件，不在 npm 包中分发；若再分发该二进制需自行履行 GPLv3 源码/许可义务，或改用 LGPL 构建 |
+| FFmpeg / FFprobe | 7.1-full_build，GPL/version3 构建（GPL-3.0-or-later） | npm 包仍不分发二进制；Windows 独立安装包在 `resources/bin` 随附该二进制及 `resources/ffmpeg-notices` 中的版本、LICENSE、README 与 `SOURCE-OFFER.txt`（记录上游 commit 与源码获取说明）。GPLv3 源码分发/书面要约的履行与法务复核仍须由发布方在公开分发前确认，必要时改用 LGPL 构建 |
 | Node.js（OpenMontage 隔离运行时） | 22.23.4，MIT | 引擎安装器从 nodejs.org 官方地址下载并校验 SHA-256 到隔离目录；不随插件包分发 |
 | HyperFrames | 0.10.46，Apache-2.0 | 可选外部 CLI；当前运行时禁用且不打包。若后续启用/捆绑需重新审计依赖、字体与 NOTICE |
 

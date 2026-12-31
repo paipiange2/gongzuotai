@@ -7,30 +7,43 @@
 
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 export interface FfmpegBin {
   ffmpeg: string
   ffprobe: string
 }
 
-/** 定位本机 ffmpeg（优先 PATH，其次常见安装目录）。 */
+/** 定位 ffmpeg：显式环境变量、安装包内置资源、PATH 及常见安装目录。 */
 export function findFfmpeg(): FfmpegBin {
-  const candidates: string[] = [
-    'C:/ffmpeg/bin',
-    'C:/Program Files/ffmpeg/bin',
-  ]
   const exeExt = process.platform === 'win32' ? '.exe' : ''
   const ffmpegExe = `ffmpeg${exeExt}`
   const ffprobeExe = `ffprobe${exeExt}`
+  const explicitFfmpeg = process.env.FFMPEG_PATH?.trim()
+  if (explicitFfmpeg && existsSync(explicitFfmpeg)) {
+    const explicitProbe = process.env.FFPROBE_PATH?.trim()
+    const sibling = join(dirname(explicitFfmpeg), ffprobeExe)
+    const ffprobe = explicitProbe && existsSync(explicitProbe) ? explicitProbe : existsSync(sibling) ? sibling : ffprobeExe
+    return { ffmpeg: explicitFfmpeg, ffprobe }
+  }
+  const resourceDir = process.env.PAIPIANGE_RESOURCES_DIR?.trim()
+  const resources = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath
+  const candidates: string[] = [
+    ...(resourceDir ? [join(resourceDir, 'bin'), join(resourceDir, 'ffmpeg', 'bin')] : []),
+    ...(resources ? [join(resources, 'bin'), join(resources, 'ffmpeg', 'bin')] : []),
+    'C:/ffmpeg/bin',
+    'C:/Program Files/ffmpeg/bin',
+  ]
   const pathDirs = (process.env.PATH ?? '').split(process.platform === 'win32' ? ';' : ':')
-  for (const dir of [...pathDirs, ...candidates]) {
+  for (const dir of [...candidates, ...pathDirs]) {
     if (!dir) continue
-    if (existsSync(join(dir, ffmpegExe))) {
-      return { ffmpeg: join(dir, ffmpegExe), ffprobe: join(dir, ffprobeExe) }
+    const ffmpeg = join(dir, ffmpegExe)
+    if (existsSync(ffmpeg)) {
+      const ffprobe = join(dir, ffprobeExe)
+      return { ffmpeg, ffprobe: existsSync(ffprobe) ? ffprobe : (process.env.FFPROBE_PATH?.trim() || ffprobeExe) }
     }
   }
-  throw new Error('未找到 ffmpeg，请安装并加入 PATH')
+  throw new Error('未找到 ffmpeg，请安装并加入 PATH，或使用完整桌面安装包')
 }
 
 export interface EncodeOptions {
@@ -78,7 +91,7 @@ export async function concatMp4s(options: {
   }
   const ffmpeg = options.ffmpegPath ?? findFfmpeg().ffmpeg
   const listPath = join(outMp4Path + '.concat.txt')
-  const listContent = mp4Paths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n')
+  const listContent = mp4Paths.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n')
   writeFileSync(listPath, listContent, 'utf8')
 
   const args = [

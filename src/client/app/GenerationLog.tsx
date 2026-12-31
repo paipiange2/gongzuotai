@@ -388,7 +388,7 @@ export function GenerationLogPage({ onResume, onToast }: { onResume: (task: Task
                     {task.maxAttempts > 1 && <span>执行 {task.attempt} 次 · 自动重试 {task.retryCount}/{task.maxAttempts - 1}</span>}
                     {taskProgress(task) && <span>{taskProgress(task)!.paused ? '已暂停' : '进度'} {taskProgress(task)!.completed}/{taskProgress(task)!.total}</span>}
                     {paramSummary(task).map((s) => <span key={s} className="pa-task-row__param">{s}</span>)}
-                    {(task.status === 'failed' || task.status === 'cancelled') && task.errorMessage && <span className="pa-task-row__error">{task.errorMessage}</span>}
+                    {(task.status === 'failed' || task.status === 'cancelled' || task.status === 'paused') && task.errorMessage && <span className="pa-task-row__error">{task.errorMessage}</span>}
                   </div>
                 </div>
                 <div className="pa-task-row__actions">
@@ -467,9 +467,9 @@ export function GenerationLogPage({ onResume, onToast }: { onResume: (task: Task
                 </dl>
               </section>
 
-              {(detail.status === 'failed' || detail.status === 'cancelled') && (
+              {(detail.status === 'failed' || detail.status === 'cancelled' || detail.status === 'paused' && detail.errorMessage) && (
                 <section className="pa-task-detail__section">
-                  <h4>{detail.status === 'cancelled' ? '取消信息' : '错误信息'}</h4>
+                  <h4>{detail.status === 'paused' ? '暂停原因' : detail.status === 'cancelled' ? '取消信息' : '错误信息'}</h4>
                   <div className="pa-task-detail__error">
                     {detail.errorCode && <span className="pa-task-detail__error-code">{detail.errorCode}</span>}
                     <p>{detail.errorMessage ?? '（无详细信息）'}</p>

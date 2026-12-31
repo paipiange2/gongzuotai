@@ -1,0 +1,40 @@
+appId: paipiange.desktop
+productName: 拍片哥工作台
+electronVersion: 44.7.0
+directories:
+  app: dist
+  output: ../.artifacts/windows
+files:
+  - main.mjs
+  - package.json
+  - LICENSE
+  - LICENSE.better-sqlite3.txt
+  - THIRD_PARTY_NOTICES.md
+  - WINDOWS.md
+  - application-files.json
+  - renderer/**/*
+  - backend/**/*
+  - engines/writing-styles/**/*
+asar: true
+asarUnpack:
+  - backend/native/**/*.node
+extraResources:
+  - from: dist/resources
+    to: .
+    filter:
+      - "**/*"
+npmRebuild: false
+win:
+  target:
+    - target: nsis
+      arch: x64
+  signAndEditExecutable: false
+nsis:
+  artifactName: paipiange-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false

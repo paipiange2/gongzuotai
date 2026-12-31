@@ -1,3 +1,5 @@
+import type { Credentials } from './Credentials'
+import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
 import type { Backend, ComfyUiConfig, LlmImageConfig } from '../imagegen/types'
 import type { WechatChannelConfig } from '../publish/WechatPublishService'
@@ -17,6 +19,10 @@ const STORYDIFFUSION_KEY = 'comic.storydiffusion'
 const COMIC_PREFS_KEY = 'comic.prefs'
 const GZH_BROWSER_AUTH_KEY = 'gzh.browser.readonly.auth'
 const REDFOX_KEY = 'redfox.config'
+export const PROTECTED_SETTING_KEYS = Object.freeze([
+  IMAGE_LLM_KEY, IMAGE_COMFYUI_KEY, WECHAT_CHANNEL_KEY, WECHAT_ACCOUNTS_KEY,
+  STORYDIFFUSION_KEY, GZH_BROWSER_AUTH_KEY, REDFOX_KEY, 'backends', 'diehao.mcpKey',
+] as const)
 
 /** 一个公众号账号（多账号管理单元）。appSecret 仅存 Host 侧，前端永远拿不到明文。 */
 export interface WechatAccount {
@@ -79,15 +85,33 @@ function writeJson(db: Database.Database, key: string, value: unknown): void {
  * bundle.
  */
 export class SettingsRepository {
-  constructor(private readonly db: Database.Database) {}
+  constructor(private readonly db: Database.Database, private readonly credentials?: Credentials) {}
+
+  private protects(key: string) {
+    return this.credentials && PROTECTED_SETTING_KEYS.includes(key as typeof PROTECTED_SETTING_KEYS[number])
+  }
+
+  private read(key: string) {
+    return this.protects(key) ? this.credentials!.get(key) : readJson(this.db, key)
+  }
+
+  private write(key: string, value: unknown) {
+    if (this.protects(key)) this.credentials!.set(key, value)
+    else writeJson(this.db, key, value)
+  }
+
+  private delete(key: string) {
+    if (this.protects(key)) this.credentials!.delete(key)
+    else this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(key)
+  }
 
   getDiehaoKey(): string {
-    const value = readJson(this.db, 'diehao.mcpKey')
+    const value = this.read('diehao.mcpKey')
     return typeof value === 'string' ? value : ''
   }
 
   setDiehaoKey(key: string) {
-    writeJson(this.db, 'diehao.mcpKey', key)
+    this.write('diehao.mcpKey', key)
   }
 
   getDiehaoBatch(): EpisodeBatch {
@@ -96,15 +120,15 @@ export class SettingsRepository {
   }
 
   setDiehaoBatch(batch: EpisodeBatch) {
-    writeJson(this.db, 'diehao.batch', batch)
+    this.write('diehao.batch', batch)
   }
 
   getDiehaoBlockedAccounts(): MuseAccount[] | undefined {
-    return readJson(this.db, 'diehao.blockedAccounts') as MuseAccount[] | undefined
+    return this.read('diehao.blockedAccounts') as MuseAccount[] | undefined
   }
 
   setDiehaoBlockedAccounts(accounts: MuseAccount[]) {
-    writeJson(this.db, 'diehao.blockedAccounts', accounts)
+    this.write('diehao.blockedAccounts', accounts)
   }
 
   getDiehaoAccountSettings(): DiehaoAccountSettings {
@@ -113,25 +137,25 @@ export class SettingsRepository {
   }
 
   setDiehaoAccountSettings(settings: DiehaoAccountSettings) {
-    writeJson(this.db, 'diehao.accountSettings', settings)
+    this.write('diehao.accountSettings', settings)
   }
 
   getLlmImageConfig(): LlmImageConfig | null {
-    const value = readJson(this.db, IMAGE_LLM_KEY) as Partial<LlmImageConfig> | undefined
+    const value = this.read(IMAGE_LLM_KEY) as Partial<LlmImageConfig> | undefined
     if (!value || !value.baseUrl || !value.apiKey || !value.model) return null
     return { baseUrl: value.baseUrl, apiKey: value.apiKey, model: value.model }
   }
 
   setLlmImageConfig(config: LlmImageConfig): void {
-    writeJson(this.db, IMAGE_LLM_KEY, config)
+    this.write(IMAGE_LLM_KEY, config)
   }
 
   clearLlmImageConfig(): void {
-    this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(IMAGE_LLM_KEY)
+    this.delete(IMAGE_LLM_KEY)
   }
 
   getComfyUiConfig(): ComfyUiConfig | null {
-    const value = readJson(this.db, IMAGE_COMFYUI_KEY) as Partial<ComfyUiConfig> | undefined
+    const value = this.read(IMAGE_COMFYUI_KEY) as Partial<ComfyUiConfig> | undefined
     if (!value || !value.server) return null
     return {
       server: value.server,
@@ -143,16 +167,16 @@ export class SettingsRepository {
   }
 
   setComfyUiConfig(config: ComfyUiConfig): void {
-    writeJson(this.db, IMAGE_COMFYUI_KEY, config)
+    this.write(IMAGE_COMFYUI_KEY, config)
   }
 
   clearComfyUiConfig(): void {
-    this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(IMAGE_COMFYUI_KEY)
+    this.delete(IMAGE_COMFYUI_KEY)
   }
 
   /** Text-gen route/model defaults; falls back to the DeepSeek official adapter. */
   getTextGenConfig(): TextGenConfig {
-    const value = readJson(this.db, TEXTGEN_KEY) as Partial<TextGenConfig> | undefined
+    const value = this.read(TEXTGEN_KEY) as Partial<TextGenConfig> | undefined
     return {
       provider: value?.provider?.trim() || 'deepseek-official',
       model: value?.model?.trim() || 'deepseek-chat',
@@ -160,7 +184,7 @@ export class SettingsRepository {
   }
 
   setTextGenConfig(config: TextGenConfig): void {
-    writeJson(this.db, TEXTGEN_KEY, config)
+    this.write(TEXTGEN_KEY, config)
   }
 
   /** Full secret-bearing config. Host-only: never return this object to the client. */
@@ -170,7 +194,7 @@ export class SettingsRepository {
     if (active) {
       return { appId: active.appId, appSecret: active.appSecret, defaultAuthor: active.defaultAuthor }
     }
-    const value = readJson(this.db, WECHAT_CHANNEL_KEY) as Partial<WechatChannelConfig> | undefined
+    const value = this.read(WECHAT_CHANNEL_KEY) as Partial<WechatChannelConfig> | undefined
     if (!value?.appId?.trim() || !value.appSecret?.trim()) return null
     return {
       appId: value.appId.trim(),
@@ -180,7 +204,7 @@ export class SettingsRepository {
   }
 
   setWechatChannelConfig(config: WechatChannelConfig): void {
-    writeJson(this.db, WECHAT_CHANNEL_KEY, {
+    this.write(WECHAT_CHANNEL_KEY, {
       appId: config.appId.trim(),
       appSecret: config.appSecret.trim(),
       defaultAuthor: config.defaultAuthor?.trim() || '',
@@ -188,21 +212,21 @@ export class SettingsRepository {
   }
 
   clearWechatChannelConfig(): void {
-    this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(WECHAT_CHANNEL_KEY)
+    this.delete(WECHAT_CHANNEL_KEY)
   }
 
   // ---- 多账号管理（公众号） ----
 
   /** 列出全部公众号账号（脱敏，不含 appSecret）。 */
   listWechatAccounts(): Array<{ id: string; name: string; appId: string; defaultAuthor: string }> {
-    const value = readJson(this.db, WECHAT_ACCOUNTS_KEY) as WechatAccount[] | undefined
+    const value = this.read(WECHAT_ACCOUNTS_KEY) as WechatAccount[] | undefined
     if (!Array.isArray(value)) return []
     return value.map((a) => ({ id: a.id, name: a.name, appId: a.appId, defaultAuthor: a.defaultAuthor }))
   }
 
   /** 读单个账号（含 secret，仅 Host 侧调用）。 */
   getWechatAccount(id: string): WechatAccount | null {
-    const value = readJson(this.db, WECHAT_ACCOUNTS_KEY) as WechatAccount[] | undefined
+    const value = this.read(WECHAT_ACCOUNTS_KEY) as WechatAccount[] | undefined
     return (Array.isArray(value) ? value : []).find((a) => a.id === id) ?? null
   }
 
@@ -214,7 +238,7 @@ export class SettingsRepository {
   }
 
   getActiveWechatAccountId(): string | null {
-    const value = readJson(this.db, WECHAT_ACTIVE_KEY) as string | undefined
+    const value = this.read(WECHAT_ACTIVE_KEY) as string | undefined
     return typeof value === 'string' && value.trim() ? value.trim() : null
   }
 
@@ -233,7 +257,7 @@ export class SettingsRepository {
     const next = existing
       ? all.map((a) => (a.id === existing.id ? account : a))
       : [...all, account]
-    writeJson(this.db, WECHAT_ACCOUNTS_KEY, next)
+    this.write(WECHAT_ACCOUNTS_KEY, next)
     // 首次新增时自动设为激活账号。
     if (!existing && !this.getActiveWechatAccountId()) this.setActiveWechatAccount(account.id)
     return { id: account.id, name: account.name, appId: account.appId, defaultAuthor: account.defaultAuthor }
@@ -243,7 +267,7 @@ export class SettingsRepository {
     const all = this.readAllWechatAccounts()
     const next = all.filter((a) => a.id !== id)
     if (next.length === all.length) return false
-    writeJson(this.db, WECHAT_ACCOUNTS_KEY, next)
+    this.write(WECHAT_ACCOUNTS_KEY, next)
     if (this.getActiveWechatAccountId() === id) {
       this.setActiveWechatAccount(next[0]?.id ?? null)
     }
@@ -252,14 +276,14 @@ export class SettingsRepository {
 
   setActiveWechatAccount(id: string | null): void {
     if (id === null) {
-      this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(WECHAT_ACTIVE_KEY)
+      this.delete(WECHAT_ACTIVE_KEY)
       return
     }
-    writeJson(this.db, WECHAT_ACTIVE_KEY, id)
+    this.write(WECHAT_ACTIVE_KEY, id)
   }
 
   private readAllWechatAccounts(): WechatAccount[] {
-    const value = readJson(this.db, WECHAT_ACCOUNTS_KEY) as WechatAccount[] | undefined
+    const value = this.read(WECHAT_ACCOUNTS_KEY) as WechatAccount[] | undefined
     return Array.isArray(value) ? value : []
   }
 
@@ -284,7 +308,7 @@ export class SettingsRepository {
   }
 
   getBackupPolicy(): BackupPolicy {
-    const value = readJson(this.db, BACKUP_POLICY_KEY) as Partial<BackupPolicy> | undefined
+    const value = this.read(BACKUP_POLICY_KEY) as Partial<BackupPolicy> | undefined
     return {
       enabled: value?.enabled !== false,
       intervalDays: Math.min(30, Math.max(1, Math.round(Number(value?.intervalDays) || 7))),
@@ -303,13 +327,13 @@ export class SettingsRepository {
       retention: Math.min(20, Math.max(1, Math.round(Number.isFinite(retentionInput) ? retentionInput : 5))),
       lastRunAt: input.lastRunAt === undefined ? current.lastRunAt : input.lastRunAt,
     }
-    writeJson(this.db, BACKUP_POLICY_KEY, next)
+    this.write(BACKUP_POLICY_KEY, next)
     return next
   }
 
   /** 首页轮播图配置；未配置时返回空数组，客户端据此回退默认图。 */
   getHomeCarousel(): HomeCarouselConfig {
-    const value = readJson(this.db, HOME_CAROUSEL_KEY) as Partial<HomeCarouselConfig> | undefined
+    const value = this.read(HOME_CAROUSEL_KEY) as Partial<HomeCarouselConfig> | undefined
     const assetIds = Array.isArray(value?.assetIds)
       ? value.assetIds.filter((item): item is string => typeof item === 'string' && item.length > 0)
       : []
@@ -334,17 +358,17 @@ export class SettingsRepository {
       const iv = Math.round(Number(input.intervalMs) || 0)
       next.intervalMs = iv > 0 ? Math.min(30000, Math.max(2000, iv)) : 5000
     }
-    writeJson(this.db, HOME_CAROUSEL_KEY, next)
+    this.write(HOME_CAROUSEL_KEY, next)
     return next
   }
 
   clearHomeCarousel(): void {
-    this.db.prepare('DELETE FROM app_settings WHERE key = ?').run(HOME_CAROUSEL_KEY)
+    this.delete(HOME_CAROUSEL_KEY)
   }
 
   /** StoryDiffusion Worker 完整配置（含本地 token，仅限 Host 进程内调用，严禁返回给前端）。 */
   getStoryDiffusionConfig(): { endpoint: string; token: string; modelId: string; mode: 'text-only' | 'photomaker'; lowVram: boolean; installDir: string; pythonPath: string } {
-    const value = readJson(this.db, STORYDIFFUSION_KEY) as Record<string, unknown> | undefined
+    const value = this.read(STORYDIFFUSION_KEY) as Record<string, unknown> | undefined
     return {
       endpoint: typeof value?.endpoint === 'string' && value.endpoint.trim() ? value.endpoint.trim() : 'http://127.0.0.1:8196',
       token: typeof value?.token === 'string' ? value.token : '',
@@ -382,13 +406,13 @@ export class SettingsRepository {
       installDir: typeof patch.installDir === 'string' ? patch.installDir.trim() : current.installDir,
       pythonPath: typeof patch.pythonPath === 'string' ? patch.pythonPath.trim() : current.pythonPath,
     }
-    writeJson(this.db, STORYDIFFUSION_KEY, next)
+    this.write(STORYDIFFUSION_KEY, next)
     return this.getStoryDiffusionSummary()
   }
 
   /** 记忆手绘漫画上次使用的非敏感偏好（模型 ID / 引擎 / 比例等，不含密钥）。 */
   getComicPrefs(): Record<string, unknown> {
-    const value = readJson(this.db, COMIC_PREFS_KEY)
+    const value = this.read(COMIC_PREFS_KEY)
     return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
   }
 
@@ -396,7 +420,7 @@ export class SettingsRepository {
     const merged = { ...this.getComicPrefs(), ...patch }
     delete merged.apiKey
     delete merged.token
-    writeJson(this.db, COMIC_PREFS_KEY, merged)
+    this.write(COMIC_PREFS_KEY, merged)
     return merged
   }
 
@@ -416,7 +440,7 @@ export class SettingsRepository {
 
   /** List all user-managed backends (non-secret projection; apiKey blanked). */
   listBackends(): Backend[] {
-    const value = readJson(this.db, this.BACKENDS_KEY) as Backend[] | undefined
+    const value = this.read(this.BACKENDS_KEY) as Backend[] | undefined
     if (!Array.isArray(value)) return []
     return value.map((b) => this.redactBackend(b))
   }
@@ -426,7 +450,7 @@ export class SettingsRepository {
    * (buildImageGen) should call this; never expose it over the API.
    */
   listBackendsWithSecrets(): Backend[] {
-    const value = readJson(this.db, this.BACKENDS_KEY) as Backend[] | undefined
+    const value = this.read(this.BACKENDS_KEY) as Backend[] | undefined
     return Array.isArray(value) ? value : []
   }
 
@@ -479,18 +503,18 @@ export class SettingsRepository {
 
   /** P2 可选本地浏览器只读授权状态（默认关闭，可撤销）。 */
   getGzhBrowserReadonlyAuthRaw(): unknown {
-    return readJson(this.db, GZH_BROWSER_AUTH_KEY)
+    return this.read(GZH_BROWSER_AUTH_KEY)
   }
 
   setGzhBrowserReadonlyAuthRaw(value: unknown): void {
-    writeJson(this.db, GZH_BROWSER_AUTH_KEY, value)
+    this.write(GZH_BROWSER_AUTH_KEY, value)
   }
 
   // ---- RedFox 热点雷达配置（apiKey 仅 Host 进程内可读，绝不返回前端） ----
 
   /** 完整配置（含 apiKey，仅限 Host 内部调用）。 */
   getRedFoxConfig(): RedFoxConfig {
-    const value = readJson(this.db, REDFOX_KEY) as Partial<RedFoxConfig> | undefined
+    const value = this.read(REDFOX_KEY) as Partial<RedFoxConfig> | undefined
     const ttl = value?.cacheTtlMinutes
     const daily = Math.round(Number(value?.dailyLimit))
     return {
@@ -534,7 +558,7 @@ export class SettingsRepository {
       const daily = Math.round(Number(patch.dailyLimit))
       if (Number.isFinite(daily)) next.dailyLimit = Math.min(200, Math.max(1, daily))
     }
-    writeJson(this.db, REDFOX_KEY, next)
+    this.write(REDFOX_KEY, next)
     return next
   }
 
@@ -551,12 +575,12 @@ export class SettingsRepository {
 
   /** Internal: read the full (secret-bearing) backend list. */
   private readAllBackends(): Backend[] {
-    const value = readJson(this.db, this.BACKENDS_KEY) as Backend[] | undefined
+    const value = this.read(this.BACKENDS_KEY) as Backend[] | undefined
     return Array.isArray(value) ? value : []
   }
 
   private writeAllBackends(all: Backend[]): void {
-    writeJson(this.db, this.BACKENDS_KEY, all)
+    this.write(this.BACKENDS_KEY, all)
   }
 
   private redactBackend(b: Backend): Backend {
@@ -572,15 +596,16 @@ export class SettingsRepository {
   private readonly ECOM_PRODUCTS_KEY = 'ecom.products'
 
   getEcomProducts(): EcomProduct[] {
-    const value = readJson(this.db, this.ECOM_PRODUCTS_KEY) as EcomProduct[] | undefined
+    const value = this.read(this.ECOM_PRODUCTS_KEY) as EcomProduct[] | undefined
     return Array.isArray(value) ? value : []
   }
 
   setEcomProducts(products: EcomProduct[]): void {
-    writeJson(this.db, this.ECOM_PRODUCTS_KEY, products)
+    this.write(this.ECOM_PRODUCTS_KEY, products)
   }
 
   private newBackendId(): string {
+    if (this.credentials) return `backend-${randomUUID()}`
     const all = this.readAllBackends()
     const existing = new Set(all.map((b) => b.id))
     let n = 1

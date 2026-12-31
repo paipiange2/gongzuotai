@@ -1,5 +1,3 @@
-import type { Context } from '@deepseek-ai/cordis'
-
 /**
  * Minimal typed surface for the Harness `llm` service, scoped to what the
  * paipiange plugin needs as a *consumer*: discovering configured providers and
@@ -75,22 +73,4 @@ export interface LlmService {
   listProviders: () => LlmProviderInfo[]
   /** List models advertised by a registered provider (async). */
   listModels?: (provider: string) => Promise<LlmModelInfo[]>
-}
-
-export type LlmContext = Context & { llm: LlmService }
-
-/** Throw when the `llm` service is unavailable in this host. */
-export class LlmUnavailableError extends Error {
-  constructor() {
-    super('paipiange: Harness llm 服务不可用，无法生成文本')
-    this.name = 'LlmUnavailableError'
-  }
-}
-
-export function resolveLlm(ctx: Context): LlmService {
-  const service = (ctx as LlmContext).llm
-  if (!service || typeof service.prepareCall !== 'function') {
-    throw new LlmUnavailableError()
-  }
-  return service
 }

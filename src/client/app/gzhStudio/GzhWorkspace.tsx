@@ -63,6 +63,7 @@ import {
 import type { GzhThemeInfo } from '../hostClient/gzh'
 import { formatLocalTime, type ToastState } from '../primitives'
 import { createClientRequestId } from '../videoStudio/videoStudioModel'
+import { buildGzhBasicVideoDraft, isDesktopApp, prepareBasicVideoDraft } from '../desktopBasicVideo'
 import { getGzhVideoImportEligibility } from './gzhVideoImportModel'
 import { GZH_STATUS_LABELS } from './GzhStudioPage'
 import { GzhStickerPanel } from './GzhStickerPanel'
@@ -315,6 +316,12 @@ export function GzhWorkspace({
     if (videoImportingRef.current) return
     if (!videoEligibility.eligible) {
       onToast(videoEligibility.reason, 'warning')
+      return
+    }
+    if (isDesktopApp()) {
+      prepareBasicVideoDraft(buildGzhBasicVideoDraft(detail))
+      onToast('已将定稿文章转为本地基础视频草稿，正在打开基础视频工坊；原文未修改', 'success')
+      if (onVideoCreated) onVideoCreated('')
       return
     }
     videoImportingRef.current = true
