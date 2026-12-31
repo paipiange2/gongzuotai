@@ -7,6 +7,7 @@ import { getSchemaVersion, latestSchemaVersion, migrateDatabase } from '../src/h
 import { loadBetterSqlite3 } from '../src/host/storage/nativeBinding'
 import type { PaipiangeDatabase } from '../src/host/storage/database'
 import { ensureProjectSchema } from '../src/host/storage/projectRepository'
+import { sanitizePortableSetting, scrubDatabaseContent } from '../src/host/storage/secretScrub'
 
 const Sqlite = loadBetterSqlite3() as typeof Database
 const database = 'paipiange.sqlite'
@@ -14,7 +15,7 @@ const inventory = 'paipiange-backup.json'
 const included = ['media', 'articles', 'exports'] as const
 const maxEntries = 100_000
 const maxManifestBytes = 32 * 1024 * 1024
-const portableSettings = ['builtin_content_version', 'couple_comic_assets_version', 'home.carousel', 'comic.prefs', 'ecom.products']
+const portableSettings = ['builtin_content_version', 'couple_comic_assets_version', 'home.carousel', 'comic.prefs', 'ecom.products', 'backup.policy', 'textgen']
 const ownBundle = { format: 'paipiange-workspace', version: 1 } as const
 const recoveryMessage = '从备份恢复，请核对原任务结果后手动继续'
 
@@ -120,8 +121,20 @@ function prepareDatabase(path: string, files: Map<string, Entry> | undefined, re
     db.pragma('journal_mode = DELETE')
     db.pragma('secure_delete = ON')
     db.transaction(() => {
-      db.prepare(`DELETE FROM app_settings WHERE key NOT IN (${portableSettings.map(() => '?').join(',')})`).run(...portableSettings)
+      const rows = db.prepare(`SELECT key, value_json FROM app_settings WHERE key IN (${portableSettings.map(() => '?').join(',')})`).all(...portableSettings) as Array<{ key: string; value_json: string }>
+      db.prepare('DELETE FROM app_settings').run()
+      const insertSetting = db.prepare('INSERT INTO app_settings(key, value_json, updated_at) VALUES (?, ?, ?)')
+      const now = new Date().toISOString()
+      for (const row of rows) {
+        try {
+          const sanitized = sanitizePortableSetting(row.key, JSON.parse(row.value_json))
+          if (sanitized === undefined) continue
+          const text = JSON.stringify(sanitized)
+          if (text.length <= 1024 * 1024) insertSetting.run(row.key, text, now)
+        } catch { /* skip malformed portable setting */ }
+      }
       if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='video_engine_configs' AND type='table'").get()) db.exec('DELETE FROM video_engine_configs')
+      scrubDatabaseContent(db)
       if (!restoring) return
       db.prepare("UPDATE tasks SET status='paused', error_code='backup_restored', error_message=? WHERE status IN ('queued','running')").run(recoveryMessage)
       if (getSchemaVersion(db) >= 17) {

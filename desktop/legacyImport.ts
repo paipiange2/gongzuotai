@@ -9,6 +9,7 @@ import { PaipiangeDatabase } from '../src/host/storage/database'
 import { storagePathsAt } from '../src/host/storage/paths'
 import { ensureProjectSchema } from '../src/host/storage/projectRepository'
 import { WorkspaceBackupError } from './workspaceBackup'
+import { sanitizePortableSetting, scrubDatabaseContent } from '../src/host/storage/secretScrub'
 
 const Sqlite = loadBetterSqlite3() as typeof Database
 const database = 'paipiange.sqlite'
@@ -80,37 +81,6 @@ async function assertEmptyTarget(storage: PaipiangeDatabase, profile: string) {
   }
   if (await tableExists(db, 'templates')) {
     if (Number(db.prepare('SELECT count(*) FROM templates WHERE is_builtin = 0').pluck().get()) > 0) throw new WorkspaceBackupError('目标工作区已有自定义模板，只允许导入空目标')
-  }
-}
-
-const secretKey = /^(?:api[-_]?key|apikey|token|access[-_]?token|refresh[-_]?token|secret|client[-_]?secret|app[-_]?secret|appsecret|password|passwd|authorization|cookie|mcp[-_]?key|mcpkey|region[-_]?key)$/i
-
-function scrub(value: unknown): unknown {
-  if (typeof value === 'string') {
-    return value
-      .replace(/([a-z][a-z0-9+.-]*:\/\/)[^/@\s]+@/gi, '$1[凭据已移除]@')
-      .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [凭据已移除]')
-      .replace(/\bsk-[A-Za-z0-9_-]{16,}/g, '[凭据已移除]')
-  }
-  if (Array.isArray(value)) return value.map(scrub)
-  if (value && typeof value === 'object') {
-    const out: Record<string, unknown> = {}
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = secretKey.test(key) ? '[凭据已移除]' : scrub(item)
-    }
-    return out
-  }
-  return value
-}
-
-function scrubJsonText(text: string) {
-  try {
-    const parsed = JSON.parse(text)
-    const next = scrub(parsed)
-    const serialized = JSON.stringify(next)
-    return serialized === JSON.stringify(parsed) ? text : serialized
-  } catch {
-    return typeof scrub(text) === 'string' ? scrub(text) as string : text
   }
 }
 
@@ -190,20 +160,8 @@ export async function stageLegacyImport(selected: string, profile: string, stora
     const settingRows = db.prepare(`SELECT key, value_json FROM app_settings WHERE key IN (${[...portableSettings, 'textgen'].map(() => '?').join(',')})`).all(...portableSettings, 'textgen') as Array<{ key: string; value_json: string }>
     for (const row of settingRows) {
       try {
-        let parsed = JSON.parse(row.value_json)
-        if (row.key === 'textgen') {
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue
-          const value = parsed as Record<string, unknown>
-          parsed = {
-            provider: typeof value.provider === 'string' ? value.provider.slice(0, 100) : undefined,
-            model: typeof value.model === 'string' ? value.model.slice(0, 200) : undefined,
-          }
-        }
-        if (row.key === 'comic.prefs' && parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          delete (parsed as Record<string, unknown>).apiKey
-          delete (parsed as Record<string, unknown>).token
-        }
-        parsed = scrub(parsed)
+        const parsed = sanitizePortableSetting(row.key, JSON.parse(row.value_json))
+        if (parsed === undefined) continue
         const text = JSON.stringify(parsed)
         if (text.length > 1024 * 1024) continue
         migratedSettings.push([row.key, text])
@@ -223,30 +181,7 @@ export async function stageLegacyImport(selected: string, profile: string, stora
       if (tables.has('gzh_schedules') && db.prepare("SELECT 1 FROM sqlite_schema WHERE name='gzh_schedules'").get()) db.exec("UPDATE gzh_schedules SET status='paused' WHERE status='active'")
       if (db.prepare("SELECT 1 FROM sqlite_schema WHERE name='gzh_schedule_runs'").get()) db.exec("UPDATE gzh_schedule_runs SET status='cancelled' WHERE status IN ('queued','running')")
       // Remove secret-shaped values and URL credentials from persisted JSON columns.
-      const allTables = (db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").all() as Array<{ name: string }>).map((row) => row.name)
-      for (const table of allTables) {
-        if (table === 'app_settings') continue
-        const columns = (db.pragma(`table_info(${table})`) as Array<{ name: string; type: string }>).filter((column) => /_json$/i.test(column.name) || /json$/i.test(column.type))
-        if (!columns.length) continue
-        const names = columns.map((column) => column.name)
-        const rows = db.prepare(`SELECT rowid AS __rowid, ${names.map((name) => `"${name}"`).join(', ')} FROM "${table}"`).iterate() as Iterable<Record<string, unknown>>
-        const updates: Array<{ rowid: unknown; values: unknown[] }> = []
-        for (const row of rows) {
-          let changedRow = false
-          const values = names.map((name) => {
-            const value = row[name]
-            if (typeof value !== 'string') return value
-            const cleaned = scrubJsonText(value)
-            if (cleaned !== value) changedRow = true
-            return cleaned
-          })
-          if (changedRow) updates.push({ rowid: row.__rowid, values })
-        }
-        if (updates.length) {
-          const statement = db.prepare(`UPDATE "${table}" SET ${names.map((name) => `"${name}" = ?`).join(', ')} WHERE rowid = ?`)
-          for (const update of updates) statement.run(...update.values, update.rowid)
-        }
-      }
+      scrubDatabaseContent(db)
     })()
     if (db.pragma('integrity_check', { simple: true }) !== 'ok' || (db.pragma('foreign_key_check') as unknown[]).length) throw new WorkspaceBackupError('导入后的数据库校验失败，未切换工作区')
     db.pragma('journal_mode = DELETE')

@@ -1,3 +1,4 @@
+import { scrubText } from '../storage/secretScrub'
 import type { LlmService, StreamChunk } from './types'
 
 /** Upper bound for a single text-generation round-trip before giving up. */
@@ -311,7 +312,7 @@ export async function generateTextWithPromptDirect(
   }
   if (!response.ok) {
     const detail = await response.text().catch(() => '')
-    throw new Error(`文字 API 返回 HTTP ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`)
+    throw new Error(`文字 API 返回 HTTP ${response.status}${detail ? `：${scrubText(detail).slice(0, 200)}` : ''}`)
   }
   // 有些网关在 baseUrl 配错时返回 200 + HTML 页面而非 JSON；这里捕获
   // JSON 解析失败并给出可读的错误，避免把底层的 "Unexpected token '<'" 透传。
@@ -378,7 +379,7 @@ export async function generateTextDirect(
 
   if (!response.ok) {
     const detail = await response.text().catch(() => '')
-    throw new Error(`文字 API 返回 HTTP ${response.status}${detail ? `：${detail.slice(0, 200)}` : ''}`)
+    throw new Error(`文字 API 返回 HTTP ${response.status}${detail ? `：${scrubText(detail).slice(0, 200)}` : ''}`)
   }
   if (!response.body) throw new Error('文字 API 未返回响应流')
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
 import { PUBLISH_PLATFORMS, type PublishPlatformName } from '../../shared/publishPreflight'
+import { scrub, scrubText } from './secretScrub'
 
 export type PublishPlatform = PublishPlatformName
 export type PublishStatus = 'draft' | 'ready' | 'exported' | 'published'
@@ -138,7 +139,7 @@ export class PublishRepository {
       exportPath: input.exportPath === undefined ? current.exportPath : input.exportPath,
       externalUrl: input.externalUrl === undefined ? current.externalUrl : input.externalUrl,
       externalId: input.externalId === undefined ? current.externalId : input.externalId,
-      lastError: input.lastError === undefined ? current.lastError : input.lastError,
+      lastError: input.lastError === undefined ? current.lastError : input.lastError === null ? null : scrubText(input.lastError),
       retryCount: input.retryCount === undefined ? current.retryCount : Math.max(0, Math.trunc(input.retryCount)),
       lastCheckedAt: input.lastCheckedAt === undefined ? current.lastCheckedAt : input.lastCheckedAt,
       exportedAt: input.exportedAt === undefined
@@ -166,7 +167,7 @@ export class PublishRepository {
     const record: PublishAttemptRecord = {
       id: randomUUID(), publishItemId: input.publishItemId ?? null, platform: input.platform, action: input.action,
       status: 'running', mediaId: null, errorMessage: null, retryNo: Math.max(0, Math.trunc(input.retryNo ?? 0)),
-      request: input.request ?? {}, result: {}, startedAt: now, finishedAt: null, createdAt: now,
+      request: scrub(input.request ?? {}), result: {}, startedAt: now, finishedAt: null, createdAt: now,
     }
     this.db.prepare(`
       INSERT INTO publish_attempts (
@@ -192,8 +193,9 @@ export class PublishRepository {
         UPDATE publish_attempts SET status=@status, media_id=@mediaId, error_message=@errorMessage,
           result_json=@resultJson, finished_at=@now WHERE id=@id AND status='running'
       `).run({
-        id, status: input.status, mediaId: input.mediaId ?? null, errorMessage: input.errorMessage ?? null,
-        resultJson: JSON.stringify(input.result ?? {}), now,
+        id, status: input.status, mediaId: input.mediaId ?? null,
+        errorMessage: input.errorMessage == null ? null : scrubText(input.errorMessage),
+        resultJson: JSON.stringify(scrub(input.result ?? {})), now,
       })
       if (current.publishItemId) {
         const item = this.getById(current.publishItemId)

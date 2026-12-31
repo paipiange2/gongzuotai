@@ -20,3 +20,5 @@
 完善轮次已重新打包：安装包 SHA-256 `0102fda74264fd04a3e2ef94fd5a4574482fd658397359def48c6b3b73fd58c5`，SBOM 258 组件，打包版本地视频 smoke 通过。下一步仍为未签名/License/干净机等外部验证缺口。
 
 安装与更新断点：`desktop/installer-smoke.ps1` 已在本机隔离目录通过安装、安装版启动、安装版视频 smoke、覆盖升级、卸载及用户数据保留；安装包含 `SOURCE-OFFER.txt`，新 SHA-256 为 `15c320aeeb648a18364b8cff05dadfff721f4810b6748cf11a545b61df23aa98`（SBOM 258 组件）。更新检查已支持离线回退提示，但签名证书、签名自动更新通道、干净 Windows 虚拟机复验和 GPLv3 法务/源码提供仍未完成。
+
+P3.2b 脱敏断点：统一 `src/host/storage/secretScrub.ts` 已覆盖任务/发布持久化、备份导出与恢复、旧库导入、文字/ComfyUI/Muse 上游错误摘要；备份与旧库迁移仅保留白名单可移植设置及 `textgen` provider/model，应用日志保持脱敏且无凭据落盘。待下次 `pnpm package:win` 重打包将该改动纳入安装包；签名、干净机、外部授权服务和 GPLv3 法务/源码提供仍为外部缺口。

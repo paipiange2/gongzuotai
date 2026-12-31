@@ -14,26 +14,41 @@ async function fixture() {
   await mkdir(destination)
   const storage = await PaipiangeDatabase.open({ paths, seedBuiltin: false })
   const media = 'media/uploads/示例.txt'
+  const secret = 'synthetic-backup-secret-1234567890'
   await writeFile(join(paths.root, media), 'sample data')
   storage.db.prepare(`INSERT INTO assets(id,kind,name,mime_type,relative_path,size_bytes,created_at)
     VALUES('example', 'file', 'sample', 'text/plain', ?, 11, datetime('now'))`).run(media)
-  storage.db.prepare("INSERT INTO tasks(id,kind,status,created_at) VALUES('example','text','queued',datetime('now'))").run()
+  storage.db.prepare(`INSERT INTO creations(id,type,title,params_json,created_at,updated_at)
+    VALUES('creation-example','article','虚构作品',?,datetime('now'),datetime('now'))`)
+    .run(JSON.stringify({ prompt: '保留内容', apiKey: secret }))
+  storage.db.prepare("INSERT INTO tasks(id,kind,status,input_json,result_json,created_at) VALUES('example','text','queued',?,?,datetime('now'))")
+    .run(JSON.stringify({ prompt: '保留任务输入', endpoint: `https://user:${secret}@example.invalid/v1` }), JSON.stringify({ secret }))
+  storage.db.prepare("INSERT INTO tasks(id,kind,status,input_json,error_message,created_at) VALUES('failed','text','failed',?,?,datetime('now'))")
+    .run(JSON.stringify({ prompt: '保留失败任务', token: secret }), `上游请求失败: Bearer ${secret}`)
+  storage.db.prepare(`INSERT INTO publish_items(id,creation_id,platform,status,last_error,created_at,updated_at)
+    VALUES('publish-example','creation-example','wechat','failed',?,datetime('now'),datetime('now'))`)
+    .run(`https://user:${secret}@example.invalid/publish?api_key=${secret}`)
   storage.db.prepare("INSERT INTO app_settings(key,value_json,updated_at) VALUES('backend-secret-example',?,datetime('now'))").run(JSON.stringify('synthetic-do-not-export'))
+  storage.db.prepare("INSERT INTO app_settings(key,value_json,updated_at) VALUES('textgen',?,datetime('now'))").run(JSON.stringify({ provider: 'synthetic', model: 'fixture', apiKey: secret }))
+  storage.db.prepare("INSERT INTO app_settings(key,value_json,updated_at) VALUES('comic.prefs',?,datetime('now'))").run(JSON.stringify({ style: 'ink', token: secret }))
   await writeFile(join(paths.root, 'local-credential-blob'), 'synthetic-do-not-export')
-  return { profile, destination, paths, storage, media }
+  return { profile, destination, paths, storage, media, secret }
 }
 
 const realTest = { timeout: 45_000 }
 describe('desktop workspace backup', () => {
   it('exports a streamed copy, removes settings and restores data with queued work paused', realTest, async () => {
-    const { profile, destination, paths, storage, media } = await fixture()
+    const { profile, destination, paths, storage, media, secret } = await fixture()
     try {
       await writeFile(join(paths.exports, 'large.bin'), Buffer.alloc(65 * 1024 * 1024, 42))
       const part = await exportWorkspace(storage, destination, profile)
       const bundle = join(destination, part.name)
       expect(part.files).toBe(3)
       expect((await stat(join(bundle, 'exports/large.bin'))).size).toBe(65 * 1024 * 1024)
-      expect((await readFile(join(bundle, 'paipiange.sqlite'))).includes('synthetic-do-not-export')).toBe(false)
+      const exportedDb = await readFile(join(bundle, 'paipiange.sqlite'))
+      expect(exportedDb.includes('synthetic-do-not-export')).toBe(false)
+      expect(exportedDb.includes(secret)).toBe(false)
+      expect(exportedDb.includes('保留任务输入')).toBe(true)
       await expect(stat(join(bundle, 'local-credential-blob'))).rejects.toMatchObject({ code: 'ENOENT' })
       await stageRestore(bundle, profile)
       await expect(stageRestore(bundle, profile)).rejects.toThrow(/已有/)
@@ -44,6 +59,19 @@ describe('desktop workspace backup', () => {
       const restored = await PaipiangeDatabase.open({ paths, seedBuiltin: false })
       try {
         expect(restored.db.prepare("SELECT status FROM tasks WHERE id='example'").get()).toEqual({ status: 'paused' })
+        const queued = restored.db.prepare("SELECT input_json, result_json FROM tasks WHERE id='example'").get() as { input_json: string; result_json: string }
+        expect(JSON.parse(queued.input_json)).toEqual({ prompt: '保留任务输入', endpoint: 'https://[凭据已移除]@example.invalid/v1' })
+        expect(queued.result_json).not.toContain(secret)
+        const failed = restored.db.prepare("SELECT input_json, error_message FROM tasks WHERE id='failed'").get() as { input_json: string; error_message: string }
+        expect(JSON.parse(failed.input_json)).toEqual({ prompt: '保留失败任务', token: '[凭据已移除]' })
+        expect(failed.error_message).not.toContain(secret)
+        const creation = restored.db.prepare("SELECT params_json FROM creations WHERE id='creation-example'").pluck().get() as string
+        expect(JSON.parse(creation)).toEqual({ prompt: '保留内容', apiKey: '[凭据已移除]' })
+        const publishError = restored.db.prepare("SELECT last_error FROM publish_items WHERE id='publish-example'").pluck().get() as string
+        expect(publishError).not.toContain(secret)
+        expect(JSON.parse(restored.db.prepare("SELECT value_json FROM app_settings WHERE key='textgen'").pluck().get() as string)).toEqual({ provider: 'synthetic', model: 'fixture' })
+        expect(JSON.parse(restored.db.prepare("SELECT value_json FROM app_settings WHERE key='comic.prefs'").pluck().get() as string)).toEqual({ style: 'ink' })
+        expect((await readFile(paths.database)).includes(secret)).toBe(false)
         expect(await readFile(join(paths.root, media), 'utf8')).toBe('sample data')
         await transition!.complete()
         expect(await switchWorkspace(paths.root)).toBeUndefined()
