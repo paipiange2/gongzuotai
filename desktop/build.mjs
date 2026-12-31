@@ -73,6 +73,7 @@ async function copyRenderResources() {
       if (existsSync(file)) await cp(file, join(notices, name === 'LICENSE' ? 'LICENSE-ffmpeg.txt' : name === 'LICENSE.txt' ? 'LICENSE-ffmpeg.txt' : name), { force: true })
     }
   }
+  await cp(join(desktop, 'ffmpeg-source-offer.txt'), join(notices, 'SOURCE-OFFER.txt'))
 }
 await copyRenderResources()
 await cp(join(desktop, 'main.mjs'), join(target, 'main.mjs'))

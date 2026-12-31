@@ -1,6 +1,6 @@
 # 拍片哥工作台 Windows 内测指南
 
-当前提供 Windows x64 内测包。请从项目交付渠道取得安装程序和同名 `.sha256` 文件，核对摘要后再安装；内测包没有发布者签名。安装包已自带本地视频渲染所需的 Electron 渲染模式与 FFmpeg/FFprobe，无需另装浏览器或配置 PATH；正式更新通道、干净系统验收和跨版本回退仍待交付。
+当前提供 Windows x64 内测包。请从项目交付渠道取得安装程序和同名 `.sha256` 文件，核对摘要后再安装；内测包没有发布者签名。安装包已自带本地视频渲染所需的 Electron 渲染模式与 FFmpeg/FFprobe，无需另装浏览器或配置 PATH。随包 FFmpeg 为 GPLv3 构建，其源码说明见安装目录 `resources/ffmpeg-notices/SOURCE-OFFER.txt`。设置中的检查更新在离线时会提示继续离线使用；升级前请先导出备份、核对官方安装包同名 `.sha256` 后手动安装。正式签名更新通道、干净系统验收和跨版本自动回退仍待交付。
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\paipiange-Setup-0.5.5-x64.exe
