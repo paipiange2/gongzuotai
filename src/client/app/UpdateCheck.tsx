@@ -1,5 +1,6 @@
 import { ArrowClockwise, DownloadSimple } from '@phosphor-icons/react'
 import { useState } from 'react'
+import { isDesktopApp } from './desktopBasicVideo'
 
 type Toast = (message: string, tone?: 'info' | 'success' | 'warning') => void
 
@@ -53,7 +54,7 @@ interface CheckState {
  * 只比较 `major.minor.patch` 三段数字，忽略前缀 `v` 与预发布/构建后缀。
  * 解析失败时回退为字符串比较，避免异常导致误判。
  */
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const parse = (v: string) => v.trim().replace(/^v/, '').split('-')[0].split('.')
   const pa = parse(a)
   const pb = parse(b)
@@ -90,6 +91,7 @@ export function useUpdateCheck(onToast: Toast) {
         const response = await fetch(source.url, {
           headers: { accept: 'application/json' },
           cache: 'no-store',
+          signal: AbortSignal.timeout(8000),
         })
         if (!response.ok) {
           lastError = new Error(`HTTP ${response.status}`)
@@ -107,11 +109,12 @@ export function useUpdateCheck(onToast: Toast) {
         lastError = cause
       }
     }
+    const desktop = isDesktopApp()
     setState({
       status: 'error',
-      message: lastError instanceof Error ? lastError.message : '查询失败',
+      message: desktop ? '无法连接更新源，可继续离线使用' : (lastError instanceof Error ? lastError.message : '查询失败'),
     })
-    onToast('查询更新失败，请稍后重试', 'warning')
+    onToast(desktop ? '无法联网检查更新，当前版本可继续离线使用；升级请先导出备份后手动安装' : '查询更新失败，请稍后重试', 'warning')
   }
 
   return { state, check, currentVersion: CURRENT_VERSION }
@@ -174,6 +177,7 @@ export function UpdateCheck({ onToast }: { onToast: Toast }) {
           {state.status === 'latest' && ` · 已是最新`}
           {state.status === 'outdated' && ` · 最新版本 v${state.latest}`}
           {state.status === 'error' && state.message && ` · ${state.message}`}
+          {isDesktopApp() && ' · 检查更新失败不影响本地使用，升级请先导出备份并核对官方安装包 .sha256 后手动安装'}
         </p>
       </div>
       <div className="pa-update-check__actions">
