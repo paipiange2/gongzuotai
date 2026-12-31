@@ -7,8 +7,7 @@ import { episodeArchives } from './episodeArchives'
 
 type State = EpisodeBatch & { configured: boolean; blockedAccounts: MuseAccount[]; accountSettings: DiehaoAccountSettings; onlineAccounts?: MuseAccount[] }
 const endpoint = '.muse.diehao'
-const githubRepo = 'https://github.com/paipiange2/gongzuotai'
-const githubDoc = `${githubRepo}/blob/main/docs/muse-diehao-batch.md`
+const githubRepo = 'https://github.com/ldjx7/multi-agent-account-manager'
 const describe = (a: MuseAccount) => `${a.name} · ${a.remaining === null ? '额度未知' : `余 ${a.remaining}%`}`
 const post = <T,>(body: object) => apiFetch<T>(endpoint, { method: 'POST', body: JSON.stringify(body) })
 const message = (e: unknown) => e instanceof Error ? e.message : '操作失败，请重试。'
@@ -244,12 +243,12 @@ export function DiehaoPanel({ close }: { close: () => void }) {
         <p className="pa-muse__subtitle">全自动智能调度 · 空闲账号复查余额后接下一集，也可手动指定账号</p>
         <p className="pa-muse__subtitle pa-dh__github">
           <GithubLogo size={15} aria-hidden="true" />
-          通过本机叠号 MCP 扩展（127.0.0.1:19732）调度多个 Muse 账号，密钥只保存在本机；配置、调度规则与排障见
-          <a href={githubDoc} target="_blank" rel="noopener noreferrer">GitHub 说明<ArrowSquareOut size={13} aria-hidden="true" /></a>
+          通过本机叠号 MCP 扩展（127.0.0.1:19732）调度多个 Muse 账号，密钥只保存在本机；需先安装并开启叠号的 MCP 扩展，安装与使用见
+          <a href={githubRepo} target="_blank" rel="noopener noreferrer">叠号 GitHub<ArrowSquareOut size={13} aria-hidden="true" /></a>
         </p>
       </div></div>
       <div className="pa-muse__submit-row">
-        <a className="pa-btn" href={githubRepo} target="_blank" rel="noopener noreferrer"><GithubLogo size={18} aria-hidden="true" />GitHub 仓库</a>
+        <a className="pa-btn" href={githubRepo} target="_blank" rel="noopener noreferrer"><GithubLogo size={18} aria-hidden="true" />叠号 GitHub</a>
         <button className="pa-btn" onClick={close} disabled={!!busy}>返回单条创作</button>
       </div>
     </section>
