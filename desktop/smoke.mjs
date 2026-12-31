@@ -6,6 +6,7 @@ import { join } from 'node:path'
 const mode = process.argv.at(-1)
 const data = app.getPath('userData')
 const report = join(data, `smoke-${mode}.json`)
+const draftDownloadPath = join(data, 'browser-drafts-smoke.json')
 const backupLocation = join(data, '..', `${data.split(/[\\/]/).at(-1)}-备份`)
 mkdirSync(backupLocation, { recursive: true })
 dialog.showOpenDialog = async (_window, { title }) => ({ canceled: false, filePaths: [/恢复|旧版/.test(title)
@@ -29,10 +30,15 @@ const model = `http://127.0.0.1:${fixture.address().port}/v1`
 const fail = (error) => { writeFileSync(report, JSON.stringify({ ok: false, error: String(error) }, null, 2)); fixture.close(); app.quit() }
 const timer = setTimeout(() => fail(new Error('Electron smoke timed out')), 30_000)
 let externalRequests = []
+let draftDownload = null
 app.once('browser-window-created', (_event, win) => {
   win.webContents.session.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (details, callback) => {
     try { if (new URL(details.url).hostname !== '127.0.0.1') externalRequests.push(details.url) } catch {}
     callback({})
+  })
+  win.webContents.session.on('will-download', (_event, item) => {
+    item.setSavePath(draftDownloadPath)
+    draftDownload = new Promise((resolve) => item.once('done', (_doneEvent, state) => resolve(state)))
   })
   win.webContents.once('did-finish-load', async () => {
     try {
@@ -302,6 +308,57 @@ app.once('browser-window-created', (_event, win) => {
           if (small.width > 500 || small.overflow || !small.reduced || !small.visible) throw new Error(`Narrow reduced-motion layout failed: ${JSON.stringify(small)}`)
           result.layouts = [layout, small]
         } finally { debuggerSession.detach() }
+
+        await win.webContents.executeJavaScript(`(async () => {
+          const nav = [...document.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === '设置中心')
+          if (!nav) throw new Error('settings navigation missing for browser drafts')
+          nav.click()
+          await new Promise((resolve) => setTimeout(resolve, 300))
+          localStorage.setItem('paipiange.template.imagePick', 'synthetic-image-pick')
+          localStorage.setItem('paipiange.studio-draft.smoke', '{"title":"虚构浏览器草稿"}')
+          const button = [...document.querySelectorAll('button')].find((item) => item.textContent?.includes('导出浏览器草稿'))
+          if (!button || Math.round(button.getBoundingClientRect().height) < 44) throw new Error('browser draft export button missing or too small')
+          button.click()
+          for (let i = 0; i < 60; i++) {
+            const statuses = [...document.querySelectorAll('[role=status]')].map((item) => item.textContent ?? '')
+            if (statuses.some((text) => text.includes('已导出'))) return
+            await new Promise((resolve) => setTimeout(resolve, 80))
+          }
+          const statuses = [...document.querySelectorAll('[role=status]')].map((item) => item.textContent ?? '')
+          throw new Error('browser draft export status missing: ' + JSON.stringify({ statuses, keys: [localStorage.getItem('paipiange.template.imagePick'), localStorage.getItem('paipiange.studio-draft.smoke')] }))
+        })()`)
+        if (!draftDownload) throw new Error('browser draft export did not start a download')
+        const draftState = await draftDownload
+        if (draftState !== 'completed') throw new Error('browser draft download did not complete: ' + draftState)
+        const draftBundle = JSON.parse(readFileSync(draftDownloadPath, 'utf8'))
+        if (draftBundle.format !== 'paipiange-browser-drafts' || draftBundle.version !== 1
+          || draftBundle.entries['paipiange.template.imagePick'] !== 'synthetic-image-pick'
+          || draftBundle.entries['paipiange.studio-draft.smoke'] !== '{"title":"虚构浏览器草稿"}') throw new Error('browser draft export bundle invalid')
+        const draftImport = await win.webContents.executeJavaScript(`(async (bundleText) => {
+          localStorage.removeItem('paipiange.template.imagePick')
+          localStorage.removeItem('paipiange.studio-draft.smoke')
+          const input = document.querySelector('input[type=file][accept*="json"]')
+          if (!input) throw new Error('browser draft import input missing')
+          const transfer = new DataTransfer()
+          transfer.items.add(new File([bundleText], 'browser-drafts-smoke.json', { type: 'application/json' }))
+          input.files = transfer.files
+          input.dispatchEvent(new Event('change', { bubbles: true }))
+          for (let i = 0; i < 100; i++) {
+            const statuses = [...document.querySelectorAll('[role=status]')].map((item) => item.textContent ?? '')
+            if (statuses.some((text) => text.includes('已导入'))) {
+              if (localStorage.getItem('paipiange.template.imagePick') !== 'synthetic-image-pick'
+                || localStorage.getItem('paipiange.studio-draft.smoke') !== '{"title":"虚构浏览器草稿"}') throw new Error('browser draft import values mismatch')
+              localStorage.removeItem('paipiange.template.imagePick')
+              localStorage.removeItem('paipiange.studio-draft.smoke')
+              return { imported: true, status: statuses.find((text) => text.includes('已导入')) }
+            }
+            await new Promise((resolve) => setTimeout(resolve, 80))
+          }
+          const statuses = [...document.querySelectorAll('[role=status]')].map((item) => item.textContent ?? '')
+          throw new Error('browser draft import status missing: ' + JSON.stringify({ statuses, files: input.files?.length, keys: [localStorage.getItem('paipiange.template.imagePick'), localStorage.getItem('paipiange.studio-draft.smoke')] }))
+        })(${JSON.stringify(JSON.stringify(draftBundle))})`)
+        if (!draftImport?.imported) throw new Error('browser draft round trip failed')
+        result.browserDrafts = true
 
         if (!existsSync(join(data, 'credentials.key'))) throw new Error('DPAPI wrapped key missing')
         for (const file of ['paipiange.sqlite', 'paipiange.sqlite-wal']) {

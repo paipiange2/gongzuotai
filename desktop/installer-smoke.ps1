@@ -11,6 +11,11 @@ if (-not $Installer) {
 }
 if (-not (Test-Path -LiteralPath $Installer)) { throw ("Installer not found: " + $Installer) }
 $installerPath = (Resolve-Path -LiteralPath $Installer).Path
+$hashPath = $installerPath + '.sha256'
+if (-not (Test-Path -LiteralPath $hashPath)) { throw ('Installer checksum file not found: ' + $hashPath) }
+$expectedHash = ((Get-Content -Raw -Encoding ASCII -LiteralPath $hashPath).Trim() -split '\s+')[0].ToLowerInvariant()
+$actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $installerPath).Hash.ToLowerInvariant()
+if (-not $expectedHash -or $expectedHash -ne $actualHash) { throw ('Installer SHA-256 mismatch: expected ' + $expectedHash + ', got ' + $actualHash) }
 $tempRoot = Join-Path (Join-Path $root '.artifacts') ('installer-smoke-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 $installLeaf = ([char]0x5B89).ToString() + ([char]0x88C5).ToString() + ' ' + ([char]0x76EE).ToString() + ([char]0x5F55).ToString()
 $installDir = Join-Path $tempRoot $installLeaf
@@ -112,6 +117,7 @@ $result = [ordered]@{
   installer = $installerPath
   version = $package.version
   installDir = $installDir
+  sha256Verified = $true
   notices = $false
   installedLaunch = $false
   installedVideo = $false
@@ -144,6 +150,9 @@ try {
   $required = @(
     'resources\bin\ffmpeg.exe',
     'resources\bin\ffprobe.exe',
+    'resources\fonts\NotoSansSC-VF.woff2',
+    'resources\fonts\SourceHanSerifSC-Heavy.woff2',
+    'resources\fonts\OFL.txt',
     'resources\ffmpeg-notices\LICENSE-ffmpeg.txt',
     'resources\ffmpeg-notices\README.txt',
     'resources\ffmpeg-notices\VERSION.txt',

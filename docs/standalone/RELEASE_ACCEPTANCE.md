@@ -24,6 +24,8 @@
 - **Electron 三阶段 smoke**：SQLite 写入、中文 FormData、Range、流式夹具、取消、旧版预检、历史视频归档、基础视频草稿与本地提交、离线功能矩阵、14 个工作区导航渲染、`externalRequests: 0`、后台故障恢复、托盘、1280×774 与 440px 减少动画布局、重开、凭据脱敏、备份恢复与原工作区保留均通过。
 - **本地成片**：`node desktop/video-smoke.mjs` 通过；640×360 12 帧 H.264+AAC、旁白 SRT、程序化配乐、取消、随包中文字体实际加载、无黑帧；竖屏 360×640 6 帧含静音 AAC；无音频输出仍含静音 AAC 轨。ComfyUI 假服务帧序列/取消单测通过。
 - **安装包生命周期**：`pnpm smoke:installer` 通过；含中文和空格路径静默安装、随包 FFmpeg/说明文件存在、快捷方式与卸载注册表项创建、清洗 `PATH` 与宿主/开发环境后启动安装版并创建 SQLite、安装版视频 smoke、覆盖升级保留数据、静默卸载、快捷方式与注册表清理、卸载后用户数据保留，输出 `sanitizedEnv: true` 与 `ok: true`。
+- **浏览器草稿往返**：Electron smoke 实际执行导出下载、清空 localStorage 后通过文件输入导入并核对键值恢复，输出 `browserDrafts: true`。
+- **安装包完整性**：`installer-smoke` 核对安装包同名 `.sha256` 实算摘要，并检查随包中文字体与 OFL 文件，输出 `sha256Verified: true`。
 - **隐私与凭据**：`pnpm check:privacy` 通过；Electron smoke 验证 SQLite/响应/备份中凭据不落盘或已脱敏；提交前检查暂存差异与密钥模式。
 
 ## 3. 未完成项与外部阻塞
