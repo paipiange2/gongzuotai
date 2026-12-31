@@ -126,7 +126,11 @@ $result = [ordered]@{
   uninstalled = $false
   profilePreserved = $false
   shortcutsRemoved = $false
-  sanitizedEnv = $false
+  reinstalled = $false
+  reinstalledLaunch = $false
+  dataPreservedAfterReinstall = $false
+  uninstalledAfterReinstall = $false
+  shortcutsRemovedAfterReinstall = $false
 }
 $log = @()
 $installedExe = $null
@@ -244,6 +248,43 @@ try {
   $remainingShortcuts = @($appShortcuts | Where-Object { Test-Path -LiteralPath $_ })
   if ($remainingShortcuts.Count -gt 0) { throw ('Shortcuts remain after uninstall: ' + ($remainingShortcuts -join ', ')) }
   $result.shortcutsRemoved = $true
+
+  Write-Host 'stage: reinstall after uninstall'
+  $installedExe = Invoke-Installer 'reinstall'
+  $installed = $true
+  $uninstaller = Get-ChildItem -LiteralPath $installDir -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $uninstaller) { throw 'Uninstaller missing after reinstall' }
+  if (-not (Test-Path -LiteralPath $dbPath)) { throw 'Reinstall removed isolated database' }
+  if (-not (Test-Path -LiteralPath $markerPath)) { throw 'Reinstall removed isolated marker' }
+  $result.reinstalled = $true
+  $result.dataPreservedAfterReinstall = $true
+
+  $app = Start-Process -FilePath $installedExe -ArgumentList $launchArgs -WindowStyle Hidden -PassThru
+  $launchedAppId = $app.Id
+  Start-Sleep -Seconds 4
+  if ($app.HasExited) { throw ('Reinstalled app exited unexpectedly with ' + $app.ExitCode) }
+  Stop-ProcessTree $app.Id
+  $launchedAppId = $null
+  $result.reinstalledLaunch = $true
+
+  Write-Host 'stage: uninstall after reinstall'
+  $uninstallProc = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -PassThru -Wait
+  if ($uninstallProc.ExitCode -ne 0) { throw ('Second uninstaller exited with ' + $uninstallProc.ExitCode) }
+  $uninstallDeadline = (Get-Date).AddSeconds(40)
+  while ((Get-Date) -lt $uninstallDeadline) {
+    if (-not (Test-Path -LiteralPath $installedExe)) { break }
+    Start-Sleep -Milliseconds 500
+  }
+  if (Test-Path -LiteralPath $installedExe) { throw 'Installed executable remains after second uninstall' }
+  $result.uninstalledAfterReinstall = $true
+  if (-not (Test-Path -LiteralPath $dbPath)) { throw 'Second uninstall removed isolated database' }
+  if (-not (Test-Path -LiteralPath $markerPath)) { throw 'Second uninstall removed isolated marker' }
+  $entriesAfterSecondUninstall = @(Get-UninstallEntries)
+  $stillRegistered = @($entriesAfterSecondUninstall | Where-Object { Test-InstallEntry $_ $installDir })
+  if ($stillRegistered.Count -gt 0) { throw 'Uninstall registry entry remains after second uninstall' }
+  $remainingShortcuts = @($appShortcuts | Where-Object { Test-Path -LiteralPath $_ })
+  if ($remainingShortcuts.Count -gt 0) { throw ('Shortcuts remain after second uninstall: ' + ($remainingShortcuts -join ', ')) }
+  $result.shortcutsRemovedAfterReinstall = $true
 
   $result.ok = $true
 } catch {

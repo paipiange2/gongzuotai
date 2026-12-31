@@ -33,3 +33,5 @@ P4.1 离线矩阵与 P5.1 渲染强化断点：新增 `docs/standalone/FEATURE_M
 最新重打包与安装生命周期断点（2026-12-31）：使用本机 FFmpeg 7.1 重跑 `package:win`，安装包 SHA-256 `62e14a54f01aff09ceca216dbb36d7237a389bbc279369df4e065245efbae3b5`，`.sha256` 与 SBOM（258 组件）同步更新；`installer-smoke.ps1` 新增启动前清洗 PATH/DSH/Node/PAIPIANGE 环境，重新执行 `pnpm smoke:installer` 全部通过并输出 `sanitizedEnv: true`，安装版视频 smoke 含随包字体、无黑帧与竖屏静音 AAC 校验。下一步仍为外部验证缺口：干净 Windows 虚拟机、签名证书/签名更新、FFmpeg GPLv3 法务与素材确认、P4.2 授权账号实测，以及最终交付验收报告。
 
 浏览器草稿闭环与安装包校验断点（2026-12-31）：Electron smoke 新增真实下载导出、清空后文件输入导入的浏览器草稿往返检查（`browserDrafts: true`）；`installer-smoke.ps1` 增加安装包 `.sha256` 实算核对与随包字体/OFL 文件检查，重新执行通过（`sha256Verified: true`、`sanitizedEnv: true`）。下一步仍为外部阻塞：干净 Windows 虚拟机、签名证书/签名更新、FFmpeg GPLv3 与素材法务确认、P4.2 授权外部账号实测、最终签名包重生成与正式验收结论。
+
+重装与二次卸载断点（2026-12-31）：`desktop/installer-smoke.ps1` 增加首次卸载后的静默重装、数据库与标记保留、重装版启动存活检查、二次静默卸载及快捷方式/注册表清理复验；`pnpm smoke:installer` 全部通过，输出 `reinstalled`、`reinstalledLaunch`、`dataPreservedAfterReinstall`、`uninstalledAfterReinstall`、`shortcutsRemovedAfterReinstall` 均为 `true` 且 `ok: true`。下一步仍为外部验证缺口：干净 Windows 虚拟机、签名证书/签名更新、FFmpeg GPLv3 法务与素材确认、P4.2 授权账号实测、最终签名包重生成与正式验收结论。
