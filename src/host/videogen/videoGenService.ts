@@ -465,6 +465,16 @@ function buildSceneFallbackHtml(
   }).html
 }
 
+function pngDimensions(buffer: Buffer | undefined): { width: number; height: number } | null {
+  if (!buffer || buffer.length < 24) return null
+  if (!buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return null
+  if (buffer.toString('ascii', 12, 16) !== 'IHDR') return null
+  const width = buffer.readUInt32BE(16)
+  const height = buffer.readUInt32BE(20)
+  if (width <= 0 || height <= 0) return null
+  return { width, height }
+}
+
 /**
  * ComfyUI 引擎：用本机/远程 ComfyUI 的 Qwen-Image-Edit 模型产出多帧序列，
  * 再 FFmpeg 合成 MP4。复用现有图片模型，无需浏览器渲染，也无需 LLM。
@@ -516,7 +526,10 @@ async function generateViaComfyUI(
     const frames = gen.frames
     const actualFps = frames.length > 0 ? effectiveFps : fps
 
-    // 合成 MP4
+    // 合成 MP4：以实际帧尺寸与帧率回报，避免 ComfyUI 输出与请求尺寸不一致时元数据失真。
+    const frameSize = frames.length > 0 ? pngDimensions(frames[0]) : null
+    const outWidth = frameSize?.width ?? width
+    const outHeight = frameSize?.height ?? height
     const outMp4 = join(workDir, 'output.mp4')
     options.onProgress?.({ stage: 'encode', message: `正在把 ${frames.length} 帧合成为 MP4…` })
     await encodeFramesToMp4({
@@ -532,8 +545,8 @@ async function generateViaComfyUI(
     options.onProgress?.({ stage: 'done', message: '视频生成完成' })
     return {
       mp4,
-      width,
-      height,
+      width: outWidth,
+      height: outHeight,
       fps: Math.round(actualFps),
       totalFrames: frames.length,
       usedFallback: false,

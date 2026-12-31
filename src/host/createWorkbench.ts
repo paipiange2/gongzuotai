@@ -1170,11 +1170,32 @@ export async function createWorkbench(runtime: WorkbenchRuntime, config: Config 
             },
           })
 
-          // Resolve provider/model: prefer saved text-gen config when omitted.
+          // Resolve provider/model: desktop video uses the same saved backend resolver as text generation.
           const defaults = settings.getTextGenConfig()
-          let provider = (runtime.desktop && engine === 'llm' ? body.backendId?.trim() : undefined) || body.provider?.trim() || defaults.provider
+          let provider = body.provider?.trim() || defaults.provider
           let model = body.model?.trim() || defaults.model
-          if (!runtime.desktop && engine === 'llm' && llm && typeof llm.listProviders === 'function') {
+          if (engine === 'llm' && runtime.desktop) {
+            const explicitId = body.backendId?.trim() || body.provider?.trim() || ''
+            if (!explicitId) {
+              send('error', { message: '请在设置中选择直连文字后端' })
+              send('done', '')
+              return
+            }
+            const backend = settings.listBackendsWithSecrets().find((item) => item.id === explicitId)
+            const target = resolveSavedTextBackend(backend, { model: body.model, desktop: true })
+            if (target.mode === 'invalid') {
+              send('error', { message: target.message })
+              send('done', '')
+              return
+            }
+            if (target.mode !== 'direct' || target.source !== 'llm-text') {
+              send('error', { message: '该后端不支持独立版本地视频脚本生成，请选择直连文字后端' })
+              send('done', '')
+              return
+            }
+            provider = target.backendId
+            model = target.model
+          } else if (!runtime.desktop && engine === 'llm' && llm && typeof llm.listProviders === 'function') {
             const available = llm.listProviders().map((p) => providerRouteOf(p)).filter(Boolean)
             if (!available.includes(provider)) {
               provider = available[0] ?? provider

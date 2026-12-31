@@ -313,11 +313,22 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
         elapsedMs: Date.now() - startedAt,
       }
     }
-    let provider = (deps.localVideoOnly && engine === 'llm' ? payload.backendId : undefined) || payload.request.provider?.trim() || defaults.provider
+    let provider = payload.request.provider?.trim() || defaults.provider
     let model = payload.request.model?.trim() || defaults.model
     if (engine === 'llm') {
-      if (!deps.llm?.prepareCall) throw new Error('Harness 文本模型服务未就绪，请先在 Harness 中配置模型')
-      if (!deps.localVideoOnly && typeof deps.llm.listProviders === 'function') {
+      if (!deps.llm?.prepareCall) throw new QueueTaskError('请先在设置中添加直连文字模型', 'text_backend_unavailable', false)
+      if (deps.localVideoOnly) {
+        const explicitId = payload.backendId?.trim() || payload.request.provider?.trim() || ''
+        if (!explicitId) throw new QueueTaskError('请在设置中选择直连文字后端', 'text_backend_unavailable', false)
+        const backend = deps.settings.listBackendsWithSecrets().find((item) => item.id === explicitId)
+        const target = resolveSavedTextBackend(backend, { model: payload.request.model, desktop: true })
+        if (target.mode === 'invalid') throw new QueueTaskError(target.message, target.code, false)
+        if (target.mode !== 'direct' || target.source !== 'llm-text') {
+          throw new QueueTaskError('该后端不支持独立版本地视频脚本生成，请选择直连文字后端', 'text_backend_unavailable', false)
+        }
+        provider = target.backendId
+        model = target.model
+      } else if (typeof deps.llm.listProviders === 'function') {
         const available = deps.llm.listProviders().map((item) => providerRouteOf(item)).filter(Boolean)
         if (!available.includes(provider)) provider = available[0] ?? provider
       }
@@ -331,7 +342,7 @@ export function registerGenerationHandlers(queue: GenerationQueue, deps: Generat
 
     const result = await generateVideo(
       deps.llm,
-      { ...payload.request, ...(deps.localVideoOnly ? { music: false } : {}), provider, model, engine, comfyui },
+      { ...payload.request, provider, model, engine, comfyui },
       {
         signal: context.signal,
         onProgress: (progress) => context.updateProgress({ progress, elapsedMs: Date.now() - startedAt }),

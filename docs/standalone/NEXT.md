@@ -26,3 +26,4 @@ P3.2b 脱敏断点：统一 `src/host/storage/secretScrub.ts` 已覆盖任务/�
 P0.3b 许可对账断点：`scripts/check-resource-licenses.mjs` 生成并校验 `docs/standalone/resource-licenses.json` 与 `RESOURCE_LICENSES.md`，逐文件覆盖 177 个内置资源与 5 个运行时组件，并接入 `prepack`/`release`/`package:win` 常规门禁。常规检查通过；`pnpm licenses:resources:strict` 仍因 63 个项目素材/数据集待确认与 FFmpeg、Remotion 2 项待法务复核而失败，故 P0.3b 保持未勾选。下一步需要项目方确认图片生成条款/原创性与数据集来源，法务确认 FFmpeg GPLv3 源码提供和 Remotion 许可后，将对应规则状态改为 `cleared` 并重跑 `--write` 与 `--strict`。
 
 P3.1 模型注册与一致性断点：新增模型能力注册表与 `/api/paipiange.models.registry`，即时/入队/队列文字后端统一解析，新增结构化模型错误并按 `Retry-After` 重试，设置页后端列表显示能力标签与待配置原因；30 项定向单测、244 项相关回归、类型检查、插件与桌面构建及 Electron smoke 均通过。下一步处理 P4.1 功能矩阵逐项离线验收与 P5.1 ComfyUI/本地渲染剩余路径；P4.2 真实授权外部账号实测、P0.3b 法务/权属、P7 签名与干净机仍为外部缺口。重打包安装包时需纳入本轮改动并更新 SBOM 与 `.sha256`。
+本地成片与视频队列断点：随包中文字体注入、竖屏 360×640 6 帧 smoke、ComfyUI 假服务 12 帧 64×64 ffprobe 与取消单测已通过；独立版视频队列/即时路由修复显式直连后端模型解析和用户配乐保留，新增队列视频单测 3 项。下一步重打包安装包纳入字体与视频队列修复并更新 SBOM/`.sha256`，继续补 P4.1 完整矩阵逐项验收与 P5.1 Remotion/许可缺口。

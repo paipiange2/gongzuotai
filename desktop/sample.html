@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <title>离线验收样片</title>
 <style>
-html,body{margin:0;background:#23150d;color:#ffe9be;font:28px system-ui;overflow:hidden}
+html,body{margin:0;background:#23150d;color:#ffe9be;font:28px 'PaipiangeSans',system-ui;overflow:hidden}
 main{display:grid;place-content:center;min-height:100vh;text-align:center}
 span{color:#e6af58;font-size:.6em}i{display:block;height:4px;background:#e6af58;transform-origin:left}
 </style>
@@ -11,7 +11,7 @@ span{color:#e6af58;font-size:.6em}i{display:block;height:4px;background:#e6af58;
 <script>
 window.__totalFrames = 12;
 window.__seekToFrame = (frame) => {
-  document.querySelector('i').style.transform = `scaleX(${(frame + 1) / 12})`;
+  document.querySelector('i').style.transform = `scaleX(${(frame + 1) / (window.__totalFrames || 12)})`;
 };
 window.__seekToFrame(0);
 </script>

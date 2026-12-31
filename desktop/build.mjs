@@ -54,6 +54,7 @@ function findFfmpegDir() {
 }
 async function copyRenderResources() {
   await rm(join(target, 'resources'), { recursive: true, force: true })
+  await cp(join(root, 'src/host/videoEngine/packages/shared/fonts'), join(target, 'resources', 'fonts'), { recursive: true })
   const source = findFfmpegDir()
   if (!source) return
   const exe = process.platform === 'win32' ? '.exe' : ''

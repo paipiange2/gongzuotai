@@ -9,7 +9,7 @@
 
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdirSync, openSync, writeSync, closeSync, readFileSync, mkdtempSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createServer, type Server } from 'node:http'
 import { createBrowserWebSocket, type BrowserWebSocket } from '../lib/cdp-websocket'
@@ -201,6 +201,47 @@ async function launchBrowser(browser: BrowserBin, width: number, height: number,
   } catch (error) { proc.kill(); throw error }
 }
 
+const OFFLINE_FONTS = [
+  { family: 'PaipiangeSans', file: 'NotoSansSC-VF.woff2', weight: '100 900' },
+  { family: 'PaipiangeSerif', file: 'SourceHanSerifSC-Heavy.woff2', weight: '400 900' },
+] as const
+
+let cachedFontCss: string | undefined
+
+function findOfflineFontDir(): string | null {
+  const candidates = [
+    process.env.PAIPIANGE_FONT_DIR?.trim(),
+    process.env.PAIPIANGE_RESOURCES_DIR?.trim() ? join(process.env.PAIPIANGE_RESOURCES_DIR!.trim(), 'fonts') : '',
+    (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath ? join((process as NodeJS.Process & { resourcesPath?: string }).resourcesPath!, 'fonts') : '',
+    resolve('src/host/videoEngine/packages/shared/fonts'),
+  ]
+  for (const dir of candidates) {
+    if (dir && OFFLINE_FONTS.some((font) => existsSync(join(dir, font.file)))) return dir
+  }
+  return null
+}
+
+/** 把随包 OFL 中文字体以内联 data URI 注入待渲染 HTML，离线环境不依赖系统中文字体。 */
+export function injectOfflineFonts(html: string): string {
+  if (cachedFontCss === undefined) {
+    const dir = findOfflineFontDir()
+    if (!dir) {
+      cachedFontCss = ''
+    } else {
+      const faces = OFFLINE_FONTS.flatMap((font) => {
+        const file = join(dir, font.file)
+        if (!existsSync(file)) return []
+        const data = readFileSync(file).toString('base64')
+        return [`@font-face{font-family:"${font.family}";src:url(data:font/woff2;base64,${data}) format("woff2");font-weight:${font.weight};font-style:normal;font-display:block}`]
+      })
+      cachedFontCss = faces.length > 0
+        ? `<style id="paipiange-offline-fonts">${faces.join('')}html,body{font-family:"PaipiangeSans",system-ui,sans-serif}</style>`
+        : ''
+    }
+  }
+  return cachedFontCss ? `${html}${cachedFontCss}` : html
+}
+
 /**
  * 逐帧截图，把 JPEG 顺序写入 MJPEG 流文件。
  */
@@ -221,7 +262,7 @@ export async function renderHtmlToMjpeg(options: RenderHtmlOptions): Promise<Ren
   signal.addEventListener('abort', abort, { once: true })
   try {
     fd = openSync(mjpegPath, 'w')
-    const hosting = await startServer(html)
+    const hosting = await startServer(injectOfflineFonts(html))
     server = hosting.server
     const { proc, wsUrl } = await launchBrowser(browser, width, height, userDataDir, signal)
     child = proc
