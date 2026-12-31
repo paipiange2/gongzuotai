@@ -18,6 +18,8 @@ $profile = Join-Path $tempRoot 'profile'
 [void][IO.Directory]::CreateDirectory($profile)
 
 $ws = New-Object -ComObject WScript.Shell
+$originalPath = $env:PATH
+$nodeExe = (Get-Command node -ErrorAction Stop).Source
 $desktopDir = [Environment]::GetFolderPath('Desktop')
 $programsDir = [Environment]::GetFolderPath('Programs')
 
@@ -118,6 +120,7 @@ $result = [ordered]@{
   uninstalled = $false
   profilePreserved = $false
   shortcutsRemoved = $false
+  sanitizedEnv = $false
 }
 $log = @()
 $installedExe = $null
@@ -165,6 +168,11 @@ try {
   $result.uninstallEntry = $matching[0].DisplayName
 
   Write-Host 'stage: launch installed app with isolated profile'
+  $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
+  foreach ($name in @('DSH_HOME', 'NODE_PATH', 'NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE', 'PAIPIANGE_FFMPEG_DIR', 'PAIPIANGE_FONTS_DIR')) {
+    Remove-Item ('Env:' + $name) -ErrorAction SilentlyContinue
+  }
+  $result.sanitizedEnv = $true
   $launchArgs = '--user-data-dir="' + $profile + '"'
   $app = Start-Process -FilePath $installedExe -ArgumentList $launchArgs -WindowStyle Hidden -PassThru
   $launchedAppId = $app.Id
@@ -189,7 +197,7 @@ try {
   Write-Host 'stage: packaged video smoke using installed binaries'
   $env:PAIPIANGE_BROWSER_PATH = $installedExe
   $env:PAIPIANGE_RESOURCES_DIR = Join-Path $installDir 'resources'
-  $videoOut = & node (Join-Path $root 'desktop\video-smoke.mjs') 2>&1
+  $videoOut = & $nodeExe (Join-Path $root 'desktop\video-smoke.mjs') 2>&1
   if ($LASTEXITCODE -ne 0) { throw ('Installed video smoke failed: ' + ($videoOut | Out-String)) }
   $videoJson = (($videoOut | Out-String).Trim().Split("`n") | Select-Object -Last 1) | ConvertFrom-Json
   if ($videoJson.codec -ne 'h264' -or $videoJson.width -ne 640 -or $videoJson.height -ne 360 -or $videoJson.frames -ne 12 -or $videoJson.audio -ne 'aac' -or -not $videoJson.narrationSrt -or -not $videoJson.cancelled) {
@@ -246,6 +254,7 @@ try {
 } finally {
   Remove-Item Env:\PAIPIANGE_BROWSER_PATH -ErrorAction SilentlyContinue
   Remove-Item Env:\PAIPIANGE_RESOURCES_DIR -ErrorAction SilentlyContinue
+  if ($originalPath) { $env:PATH = $originalPath }
   if (-not $Keep -and (Test-Path -LiteralPath $tempRoot)) {
     Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
   }
