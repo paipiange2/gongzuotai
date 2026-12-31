@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 import type { AihotItem } from '../textgen/aihot'
 import type { TophubItem } from '../textgen/tophub'
 
@@ -85,6 +85,14 @@ describe('assembleHotTopics', () => {
 })
 
 describe('fetchHotTopics', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-10T10:00:00.000Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('aihot 正常：归一化、24h 分桶、explanation 透传', async () => {
     fetchAihotItems.mockResolvedValue([
       aihotItem(),

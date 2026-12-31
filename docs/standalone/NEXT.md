@@ -27,3 +27,5 @@ P0.3b 许可对账断点：`scripts/check-resource-licenses.mjs` 生成并校验
 
 P3.1 模型注册与一致性断点：新增模型能力注册表与 `/api/paipiange.models.registry`，即时/入队/队列文字后端统一解析，新增结构化模型错误并按 `Retry-After` 重试，设置页后端列表显示能力标签与待配置原因；30 项定向单测、244 项相关回归、类型检查、插件与桌面构建及 Electron smoke 均通过。下一步处理 P4.1 功能矩阵逐项离线验收与 P5.1 ComfyUI/本地渲染剩余路径；P4.2 真实授权外部账号实测、P0.3b 法务/权属、P7 签名与干净机仍为外部缺口。重打包安装包时需纳入本轮改动并更新 SBOM 与 `.sha256`。
 本地成片与视频队列断点：随包中文字体注入、竖屏 360×640 6 帧 smoke、ComfyUI 假服务 12 帧 64×64 ffprobe 与取消单测已通过；独立版视频队列/即时路由修复显式直连后端模型解析和用户配乐保留，新增队列视频单测 3 项。下一步重打包安装包纳入字体与视频队列修复并更新 SBOM/`.sha256`，继续补 P4.1 完整矩阵逐项验收与 P5.1 Remotion/许可缺口。
+
+P4.1 离线矩阵与 P5.1 渲染强化断点：新增 `docs/standalone/FEATURE_MATRIX.md` 逐组对账 14 组功能；Electron smoke 增补素材软删/恢复/清除、模板/灵感、离线提示词/羊毛目录、gzh 与童话书项目生命周期、电商商品与合规、发布流转/历史、热点设置/收藏、公众号摘要及 14 个工作区页面渲染，`offlineMatrix: true`、`externalRequests: 0`；`renderer.ts` 渲染前校验随包中文字体实际加载，`video-smoke.mjs` 增加 ffmpeg blackdetect 无黑帧与竖屏静音 AAC 轨校验；修复 `HotTopicProvider.test.ts` 时间敏感夹具并排除跨年日期影响。全量（排除延期 OpenMontage）176 文件 1325 项通过，`pnpm typecheck`/`typecheck:desktop`/`build:desktop`、video-smoke、三阶段 smoke 与隐私检查通过。下一步：重打包纳入字体/视频队列/路由改动并更新 SBOM 与 `.sha256`；P4.2 授权外部服务实测；P5.1 Remotion/FFmpeg 许可；P6.2b/P7 干净机、签名与最终交付证据。

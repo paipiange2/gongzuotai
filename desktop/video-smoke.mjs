@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -45,11 +45,15 @@ const video = probe.streams.find((stream) => stream.codec_type === 'video')
 const audio = probe.streams.find((stream) => stream.codec_type === 'audio')
 if (!video || video.codec_name !== 'h264' || video.width !== 640 || video.height !== 360 || Number(video.nb_frames) !== 12) throw new Error('Invalid MP4 sample')
 if (!audio || audio.codec_name !== 'aac') throw new Error('Missing mixed AAC narration/music track')
+const blackCheck = spawnSync(findFfmpeg().ffmpeg, ['-hide_banner', '-i', outMp4Path, '-vf', 'blackdetect=d=0.01:pix_th=0.10', '-an', '-f', 'null', '-'], { encoding: 'utf8', windowsHide: true })
+if (blackCheck.status !== 0 || /black_start:/.test(blackCheck.stderr || '')) throw new Error('Rendered MP4 contains black frames: ' + String(blackCheck.stderr || '').slice(-400))
 const portraitDir = join(output, 'portrait')
 const portraitFrames = await renderHtmlToMjpeg({ html, totalFrames: 6, fps: 6, width: 360, height: 640, outDir: portraitDir })
 const portraitMp4 = join(portraitDir, '竖屏无声.mp4')
 await encodeMjpegToMp4({ ...portraitFrames, outMp4Path: portraitMp4 })
 const portraitProbe = JSON.parse(execFileSync(findFfmpeg().ffprobe, ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', portraitMp4], { encoding: 'utf8', windowsHide: true }))
 const portraitVideo = portraitProbe.streams.find((stream) => stream.codec_type === 'video')
+const portraitAudio = portraitProbe.streams.find((stream) => stream.codec_type === 'audio')
 if (!portraitVideo || portraitVideo.codec_name !== 'h264' || portraitVideo.width !== 360 || portraitVideo.height !== 640 || Number(portraitVideo.nb_frames) !== 6) throw new Error('Invalid portrait MP4 sample')
-console.log(JSON.stringify({ codec: video.codec_name, width: video.width, height: video.height, frames: Number(video.nb_frames), audio: audio.codec_name, seconds: Number(probe.format.duration), narrationSrt: true, cancelled: renderCancelled, bundledFonts: true, portrait: { width: portraitVideo.width, height: portraitVideo.height, frames: Number(portraitVideo.nb_frames) } }))
+if (!portraitAudio || portraitAudio.codec_name !== 'aac') throw new Error('No-audio video should still contain a silent AAC track')
+console.log(JSON.stringify({ codec: video.codec_name, width: video.width, height: video.height, frames: Number(video.nb_frames), audio: audio.codec_name, seconds: Number(probe.format.duration), narrationSrt: true, cancelled: renderCancelled, bundledFonts: true, blackFrames: false, portrait: { width: portraitVideo.width, height: portraitVideo.height, frames: Number(portraitVideo.nb_frames), silentAudio: portraitAudio.codec_name } }))

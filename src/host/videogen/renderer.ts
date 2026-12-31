@@ -277,12 +277,14 @@ export async function renderHtmlToMjpeg(options: RenderHtmlOptions): Promise<Ren
     await cdp.send('Page.enable')
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/` })
 
-    // 等待页面就绪（document complete + 字体）
+    // 等待页面就绪（document complete + 字体），并确认随包中文字体已实际加载。
     await new Promise((r) => setTimeout(r, 600))
-    await cdp.send('Runtime.evaluate', {
-      expression: '(async()=>{try{await document.fonts.ready}catch{};return true})()',
+    const fontProbe = await cdp.send('Runtime.evaluate', {
+      expression: `(async()=>{try{await document.fonts.ready}catch{};return {sans:document.fonts.check('28px PaipiangeSans','拍片哥'),serif:document.fonts.check('28px PaipiangeSerif','拍片哥')}})()`,
       awaitPromise: true,
+      returnByValue: true,
     })
+    if (cachedFontCss && !fontProbe?.result?.value?.sans) throw new Error('随包离线中文字体加载失败')
 
     for (let f = 0; f < totalFrames; f++) {
       signal.throwIfAborted()
