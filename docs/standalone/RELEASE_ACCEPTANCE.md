@@ -14,6 +14,8 @@
 | Windows 使用说明 | [WINDOWS.md](WINDOWS.md) |
 | 迁移指南 | [MIGRATION.md](MIGRATION.md) |
 | 发行与许可说明 | [DISTRIBUTION.md](DISTRIBUTION.md)、[RESOURCE_LICENSES.md](RESOURCE_LICENSES.md) |
+| 许可确认清单（待签署） | [LICENSE_CONFIRMATION_CHECKLIST.md](LICENSE_CONFIRMATION_CHECKLIST.md)，覆盖 63 个待项目方确认文件与 FFmpeg/Remotion 法务复核问题、签署记录及关闭流程 |
+| 外部服务实测手册 | [EXTERNAL_LIVE_TEST.md](EXTERNAL_LIVE_TEST.md)，配套 opt-in 脚本 `scripts/live-services.mjs`（默认只读探测，`--full` 需显式计费授权） |
 | 功能矩阵对账 | [FEATURE_MATRIX.md](FEATURE_MATRIX.md) |
 | 验收与断点记录 | [ACCEPTANCE.md](ACCEPTANCE.md)、[NEXT.md](NEXT.md) |
 
@@ -32,9 +34,9 @@
 
 | 条目 | 当前状态 | 阻塞条件 / 下一步 |
 |---|---|---|
-| P0.3b 资源许可 | 177 个文件逐项登记与门禁已落地；117 cleared，63 待项目方确认，2 待法务复核 | 项目方确认图片/数据集生成条款与来源；法务复核 FFmpeg GPLv3 与 Remotion 许可；完成后更新 `resource-licenses.json` 并跑 strict |
+| P0.3b 资源许可 | 177 个文件逐项登记与门禁已落地；117 cleared，63 待项目方确认，2 待法务复核；待确认问题、签署表与关闭流程已写入 [LICENSE_CONFIRMATION_CHECKLIST.md](LICENSE_CONFIRMATION_CHECKLIST.md) | 项目方按清单确认图片/数据集生成条款与来源；法务按清单复核 FFmpeg GPLv3 与 Remotion 许可；取得受控审批记录后更新 `resource-licenses.json` 并跑 strict |
 | P1.3b 干净 Windows | 本机安装版已在清洗环境变量下启动与视频成片 | 真正无开发工具、无 Harness/Node/Python/FFmpeg 的干净 Windows 10/11 x64 测试机上复验并记录 |
-| P4.2 外部服务实测 | 离线连接器、缓存、错误分类与契约测试通过 | 使用授权测试账号逐项实测文字/图片/配音/公众号/RedFox/Muse/ComfyUI；不得真实群发；支付与限流需授权 |
+| P4.2 外部服务实测 | 离线连接器、缓存、错误分类与契约测试通过；实测脚本与 10 项模拟契约测试已落地，默认只读探测、`--full` 需显式 `PAIPIANGE_LIVE_BILLED=1`，不自动重试、不写草稿/发布、报告脱敏，操作手册见 [EXTERNAL_LIVE_TEST.md](EXTERNAL_LIVE_TEST.md) | 按手册使用授权测试账号逐项实测文字/图片/配音/公众号/RedFox/Muse/ComfyUI/StoryDiffusion，保存脱敏报告与 UI 配套结果；不得真实群发；支付与限流需授权；未实测前保持未勾选 |
 | P5.1 Remotion/ComfyUI | HTML 与 ComfyUI 帧序列路径已实测；桌面 UI 禁用未打包的 Remotion | Remotion 运行时/浏览器与许可未解决；ComfyUI 为用户自配服务，需在用户机器实测工作流 |
 | P6.2b 干净机迁移 | 旧库导入、浏览器草稿、外部引用跳过与备份回滚已单测与 smoke | 干净 Windows 机器上完整迁移/断网/断电中断复演 |
 | P7.1b 签名与自动更新 | 未签名内测安装包；离线回退提示已实现 | 代码签名证书、时间戳、签名更新清单与托管、失败回滚通道 |

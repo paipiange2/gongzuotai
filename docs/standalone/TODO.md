@@ -5,7 +5,7 @@
 - [x] P0.1 冻结发布标签 v0.5.5（`d258b23`）和开发基点 `0467143`，建立 `app` 工作区。
 - [x] P0.2 识别并隔离叠号面板、分集归档、MCP、接口、凭据设置及工具目录的工作区增量；只迁源码与文档。
 - [x] P0.3a 登记 14 组功能、路由落点、宿主依赖和数据，并准备虚构离线工程。
-- [ ] P0.3b 完成逐资源再分发许可对账。（逐资源清单与门禁已落地：177 个受管文件登记 SHA-256/许可/来源证据/状态，15 个资源组与 5 个运行时组件；字体 OFL、videoEngine/writing-styles/gzh-pipeline MIT、StoryDiffusion 适配器与 Electron/better-sqlite3 已核实，`pnpm licenses:resources` 通过；严格门禁仍余 63 个图片/数据集待项目方确认、FFmpeg GPLv3 与 Remotion 许可待法务复核）
+- [ ] P0.3b 完成逐资源再分发许可对账。（逐资源清单与门禁已落地：177 个受管文件登记 SHA-256/许可/来源证据/状态，15 个资源组与 5 个运行时组件；字体 OFL、videoEngine/writing-styles/gzh-pipeline MIT、StoryDiffusion 适配器与 Electron/better-sqlite3 已核实，`pnpm licenses:resources` 通过；严格门禁仍余 63 个图片/数据集待项目方确认、FFmpeg GPLv3 与 Remotion 许可待法务复核；待确认问题、签署记录与关闭流程见 [LICENSE_CONFIRMATION_CHECKLIST.md](LICENSE_CONFIRMATION_CHECKLIST.md)，全部关闭前保持空框）
 - [x] P0.4 记录插件基线类型检查、构建及测试。
 - [x] P1.1 独立窗口、沙箱、私有路由及后台 MessagePort 流和取消。
 - [x] P1.2a SQLite 实际写入和重启；中文 FormData、Range。
@@ -21,7 +21,7 @@
 - [x] P3.2b-a 验证 9 类受保护设置单独写入凭据库，SQLite 不保留对应配置；前端摘要与后端投影脱敏单测已扩展覆盖文字/图片/TTS 后端与公众号/StoryDiffusion/RedFox 摘要；发布、备份、迁移与第三方错误信息的统一脱敏由 P3.2b 补齐并回归。
 - [x] P4.1 按功能矩阵逐项迁移、联动与离线验收。逐项入口/接口/数据/离线证据/差异见 [功能矩阵](FEATURE_MATRIX.md)；独立版视频队列/即时路由按显式直连文字后端解析且不静默切换；Electron smoke 新覆盖 gzh/童话书项目生命周期、模板与灵感、素材归档恢复、电商、发布历史、离线目录及 14 个工作区导航渲染，`externalRequests: 0`；排除延期的 OpenMontage 后全量 176 文件 1325 项通过。真实外部服务实测仍归 P4.2，Remotion/ComfyUI 剩余路径归 P5.1。
 - [x] P4.1a 项目中心：SQLite 项目、草稿归集、最近编辑记录和工作台入口；API、重启和窄屏验收通过。
-- [ ] P4.2 授权外部服务逐项实测，标记差异和未验证项。
+- [ ] P4.2 授权外部服务逐项实测，标记差异和未验证项。（实测脚本 [scripts/live-services.mjs](../../scripts/live-services.mjs) 与 10 项模拟契约测试已落地，覆盖文字/图片/TTS/ComfyUI/StoryDiffusion/Muse/RedFox/微信公众号；默认只读探测，`--full` 需显式 `PAIPIANGE_LIVE_BILLED=1`，不自动重试、不写公众号草稿/不发布、报告脱敏写入忽略目录；操作手册见 [EXTERNAL_LIVE_TEST.md](EXTERNAL_LIVE_TEST.md)；尚未使用授权账号执行实测，保持空框）
 - [x] P5.1a HTML 本地成片：内置 Electron 渲染器、随包 FFmpeg/FFprobe、离线 Windows 语音与 SRT 字幕、程序化配乐、取消及打包版资源连通实测通过。
 - [ ] P5.1 HTML、Remotion、ComfyUI 本地成片及字幕、配音、取消；工具资源许可。（HTML 渲染验证随包中文字体实际加载、无黑帧、AAC 静音轨及竖屏 smoke；ComfyUI 帧序列经本机假服务、FFmpeg 编码和 ffprobe 12 帧/64×64 与取消实测；Remotion 未打包；ComfyUI 需用户配置；FFmpeg 再分发许可待法务复核）
 - [x] P5.2a 桌面不启动 OpenMontage 探测，阻断新远程视频，保留基础视频入口。

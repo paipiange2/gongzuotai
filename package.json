@@ -60,6 +60,7 @@
     "build": "pnpm typecheck && pnpm build:preview && pnpm build:plugin",
     "test": "vitest run",
     "test:real": "node scripts/test-real.mjs",
+    "live:services": "node scripts/live-services.mjs",
     "sync:prompts": "node scripts/sync-prompt-library.mjs",
     "sync:muse-prompts": "node scripts/sync-muse-prompts.mjs",
     "sync:welfare": "node scripts/sync-tool-welfare.mjs",
